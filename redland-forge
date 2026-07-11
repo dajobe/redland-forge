@@ -5,8 +5,25 @@
 # Get the directory where this script is located
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Set Python path to include the src directory
-export PYTHONPATH="$SCRIPT_DIR/src:$PYTHONPATH"
+# Prefer uv so the project dependencies are available even when this script is
+# invoked from another working directory.  --frozen avoids rewriting uv.lock
+# as a side effect of running the application.
+if command -v uv >/dev/null 2>&1; then
+    exec uv run --project "$SCRIPT_DIR" --frozen redland-forge "$@"
+fi
 
-# Execute the Python application with all arguments passed through
-exec python3 "$SCRIPT_DIR/redland-forge.py" "$@"
+# Support an existing development environment when uv is not on PATH.
+if [[ -x "$SCRIPT_DIR/.venv/bin/python" ]]; then
+    export PYTHONPATH="$SCRIPT_DIR/src${PYTHONPATH:+:$PYTHONPATH}"
+    exec "$SCRIPT_DIR/.venv/bin/python" "$SCRIPT_DIR/redland-forge.py" "$@"
+fi
+
+cat >&2 <<EOF
+Error: Redland Forge dependencies are not available.
+
+Install uv, or create the project environment with:
+  cd "$SCRIPT_DIR"
+  python3 -m venv .venv
+  .venv/bin/pip install -e .
+EOF
+exit 1

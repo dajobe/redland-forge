@@ -1287,6 +1287,7 @@ class BuildTUI:
                     self.build_summary_collector.print_summary()
                     # Force flush to ensure summary is displayed before app exits
                     import sys
+
                     sys.stdout.flush()
             except Exception as e:
                 logging.error(f"Error during cleanup: {e}")
@@ -1640,8 +1641,10 @@ def _main_impl() -> int:
     """Main function."""
     try:
         args = parse_arguments()
-    except SystemExit:
-        return 1
+    except SystemExit as e:
+        # argparse raises SystemExit(0) for --help and --version, and a
+        # non-zero status for invalid arguments. Preserve that distinction.
+        return e.code if isinstance(e.code, int) else 1
 
     # Handle demo host cleanup if requested (before logging setup)
     if args.cleanup_demo_hosts:

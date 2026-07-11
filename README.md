@@ -61,6 +61,10 @@ cd redland-forge
 ./redland-forge redland-1.1.0.tar.gz --no-auto-exit user@host1 user@host2
 ```
 
+The repository launcher uses `uv` when it is available, so it also works when
+invoked by path from another directory. If `uv` is unavailable, it uses an
+existing `.venv` in the project directory.
+
 ## Documentation
 
 - **[Architecture Guide](architecture.md)**: Detailed system
@@ -236,6 +240,23 @@ uv run redland-forge --help
 # Or run with development dependencies
 uv pip install -e ".[dev]"
 uv run redland-forge --help
+```
+
+## Install as a Local Tool with uv
+
+To install the `redland-forge` command persistently in uv's isolated tool
+environment, run this from the repository checkout:
+
+```bash
+uv tool install .
+redland-forge --help
+```
+
+For development, an editable tool installation reflects source changes without
+reinstallation:
+
+```bash
+uv tool install --editable .
 ```
 
 ## Traditional Installation
