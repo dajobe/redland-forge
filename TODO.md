@@ -83,20 +83,7 @@ architectures.
 * **Dependency management**: Ensure proper toolchain setup for each combination
 * **Result aggregation**: Collect and compare results across matrix dimensions
 
-### 5. Failure Diagnostics
-
-When a build fails, show the failure messages from the end of the log of the
-step that failed (configure, make, check, install) so the cause is visible
-without opening the full log.
-
-* **Summary table**: Include the last N lines of the failed step's log under
-  each FAILED host in the build summary printed at exit
-* **Step awareness**: Use the build step detector to attribute the tail to the
-  step that was running when the build failed
-* **Configurable**: Number of lines controlled by a config setting and a
-  command-line option
-
-### 6. Performance and Scalability
+### 5. Performance and Scalability
 
 #### Memory Optimization
 
@@ -113,6 +100,7 @@ without opening the full log.
 ## Testing and Code Quality
 
 ### Current Test Status
+
 * **408 unit tests** passing (100% pass rate)
 * **50% overall code coverage** (1,719/3,460 lines covered)
 * Test execution time: ~1 second
@@ -120,6 +108,7 @@ without opening the full log.
 ### Coverage Analysis by Module
 
 #### Excellent Coverage (90-100%)
+
 * `output_buffer.py`: 100%
 * `statistics_manager.py`: 100%
 * `build_step_detector.py`: 97%
@@ -128,6 +117,7 @@ without opening the full log.
 * `auto_exit_manager.py`: 92%
 
 #### Moderate Coverage (70-89%)
+
 * `config.py`: 86%
 * `progress_display_manager.py`: 86%
 * `layout_manager.py`: 84%
@@ -137,6 +127,7 @@ without opening the full log.
 * `host_section.py`: 71%
 
 #### Needs Attention (0-69%)
+
 * `app.py`: 0% ❌ **Critical** - Main application logic untested
 * `parallel_ssh_manager.py`: 50% ⚠️ - SSH functionality needs more scenarios
 * `renderer.py`: 65% ⚠️ - UI rendering needs more test cases
@@ -145,6 +136,7 @@ without opening the full log.
 * `color_manager.py`: 68% ⚠️ - Color functionality needs more testing
 
 #### Expected Low Coverage
+
 * `build-agent.py`: 0% ✅ - Standalone script, not part of package logic
 
 ### Testing Enhancement Priorities
@@ -166,6 +158,7 @@ without opening the full log.
 testing.
 
 ### Test Infrastructure Improvements
+
 * Add integration test framework for full application workflows
 * Implement mock SSH server for more realistic testing scenarios
 * Add performance regression tests for UI responsiveness

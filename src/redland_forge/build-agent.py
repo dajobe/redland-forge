@@ -294,14 +294,64 @@ def find_config_guess(build_dir: str) -> Optional[str]:
     return None
 
 
+# Default number of trailing output lines shown when a build step fails
+DEFAULT_FAILURE_LINES = 10
+
+
+def tail_lines(text: str, count: int) -> List[str]:
+    """
+    Return the last non-blank lines of some captured output.
+
+    Args:
+        text: Captured stdout or stderr text
+        count: Maximum number of lines to return; 0 or less returns nothing
+
+    Returns:
+        The last ``count`` non-blank lines, trailing whitespace removed
+    """
+    if count <= 0:
+        return []
+    lines = [line.rstrip() for line in text.splitlines() if line.strip()]
+    return lines[-count:]
+
+
+def log_failure_tail(
+    step_name: str, stdout: str, stderr: str, log_file: str, failure_lines: int
+) -> None:
+    """
+    Log the end of a failed step's captured output so the caller can see
+    why it failed without opening the log file.
+
+    The tail is taken over stdout followed by stderr, so the final error
+    messages (which autoconf and make write to stderr) always come last.
+
+    Args:
+        step_name: Name of the step that failed
+        stdout: Captured standard output of the step
+        stderr: Captured standard error of the step
+        log_file: Path of the full log written for the step
+        failure_lines: Number of trailing lines to show
+    """
+    combined = stdout.rstrip("\n") + "\n" + stderr
+    for line in tail_lines(combined, failure_lines):
+        logging.error(f"  {line}")
+    logging.error(f"Full {step_name} log: {log_file}")
+
+
 def run_make_step(
     step_name: str,
     cmd: List[str],
     cwd: str,
     log_file: str,
     timeout: Optional[int] = None,
+    failure_lines: int = DEFAULT_FAILURE_LINES,
 ) -> bool:
-    """Run a make step and log results."""
+    """
+    Run a make step and log results.
+
+    On failure the last ``failure_lines`` lines of the step's stdout and
+    stderr are logged; with 0 only lines matching known error patterns are.
+    """
     start_time = datetime.now()
 
     logging.info(f"Running {step_name}...")
@@ -349,6 +399,10 @@ def run_make_step(
         logging.error(
             colorize(f"{step_name} failed ({duration:.1f} secs)", Colors.BRIGHT_RED)
         )
+
+        if failure_lines > 0:
+            log_failure_tail(step_name, stdout, stderr, log_file, failure_lines)
+            return False
 
         # Show relevant error messages
         if "configure" in step_name.lower():
@@ -432,6 +486,7 @@ def main() -> int:
     tarball_path = None
     no_print_hostname = False
     bindings_languages = None
+    failure_lines = DEFAULT_FAILURE_LINES
 
     i = 0
     while i < len(args):
@@ -439,6 +494,13 @@ def main() -> int:
         if arg == "--no-print-hostname":
             no_print_hostname = True
             i += 1
+        elif arg == "--failure-lines":
+            if i + 1 < len(args) and args[i + 1].isdigit():
+                failure_lines = int(args[i + 1])
+                i += 2
+            else:
+                logging.error("--failure-lines requires a non-negative integer")
+                return 1
         elif arg == "--bindings-languages":
             if i + 1 < len(args):
                 bindings_languages = args[i + 1].split(",")
@@ -455,7 +517,8 @@ def main() -> int:
 
     if tarball_path is None:
         logging.error(
-            "USAGE: build-agent.py PACKAGE-TARBALL [--no-print-hostname] [--bindings-languages LUA,PERL,...]"
+            "USAGE: build-agent.py PACKAGE-TARBALL [--no-print-hostname] "
+            "[--bindings-languages LUA,PERL,...] [--failure-lines N]"
         )
         return 1
 
@@ -528,7 +591,11 @@ def main() -> int:
     # Configure
     configure_cmd = ["./configure", f"--prefix={install}"]
     if not run_make_step(
-        "configure", configure_cmd, str(build), str(logs / "configure.log")
+        "configure",
+        configure_cmd,
+        str(build),
+        str(logs / "configure.log"),
+        failure_lines=failure_lines,
     ):
         return 1
 
@@ -551,20 +618,34 @@ def main() -> int:
 
     # Make
     make_cmd_list = [make_cmd, f"-j{ncpus}"]
-    if not run_make_step("make", make_cmd_list, str(build), str(logs / "make.log")):
+    if not run_make_step(
+        "make",
+        make_cmd_list,
+        str(build),
+        str(logs / "make.log"),
+        failure_lines=failure_lines,
+    ):
         return 1
 
     # Make check
     make_check_cmd = [make_cmd, f"-j{ncpus}", "check"]
     if not run_make_step(
-        "make check", make_check_cmd, str(build), str(logs / "make-check.log")
+        "make check",
+        make_check_cmd,
+        str(build),
+        str(logs / "make-check.log"),
+        failure_lines=failure_lines,
     ):
         return 1
 
     # Make install
     make_install_cmd = [make_cmd, "install"]
     if not run_make_step(
-        "make install", make_install_cmd, str(build), str(logs / "make-install.log")
+        "make install",
+        make_install_cmd,
+        str(build),
+        str(logs / "make-install.log"),
+        failure_lines=failure_lines,
     ):
         return 1
 

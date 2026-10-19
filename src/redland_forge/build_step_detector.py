@@ -6,7 +6,7 @@ A utility module for detecting and managing build steps from output lines.
 """
 
 import re
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 
 class BuildStep:
@@ -127,6 +127,32 @@ def detect_build_step(line: str, current_step: str) -> Optional[str]:
                     best_priority = step.priority
 
     return best_match
+
+
+def detect_failed_step(output_lines: List[str]) -> Tuple[Optional[str], int]:
+    """
+    Work out which build step was running when a build stopped.
+
+    Replays step detection over the whole output so the answer does not
+    depend on how much of the output the UI has processed so far.
+
+    Args:
+        output_lines: All output lines from the build, in order
+
+    Returns:
+        Tuple of (step name or None if no step was detected, index of the
+        line that started that step or 0 if none was detected)
+    """
+    current_step = ""
+    step_start = 0
+
+    for index, line in enumerate(output_lines):
+        new_step = detect_build_step(line, current_step)
+        if new_step is not None and new_step != current_step:
+            current_step = new_step
+            step_start = index
+
+    return (current_step or None, step_start)
 
 
 def detect_step_completion(line: str, current_step: str) -> bool:

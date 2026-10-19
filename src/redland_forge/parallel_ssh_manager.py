@@ -34,7 +34,10 @@ class ParallelSSHManager:
     """Manages parallel SSH connections and builds using paramiko."""
 
     def __init__(
-        self, max_concurrent: int = 4, bindings_languages: Optional[List[str]] = None
+        self,
+        max_concurrent: int = 4,
+        bindings_languages: Optional[List[str]] = None,
+        failure_lines: Optional[int] = None,
     ) -> None:
         """
         Initialize the parallel SSH manager.
@@ -42,6 +45,8 @@ class ParallelSSHManager:
         Args:
             max_concurrent: Maximum number of concurrent builds
             bindings_languages: Optional list of language bindings to build.
+            failure_lines: Number of trailing output lines the remote build
+                agent reports when a step fails; None keeps the agent default
         """
         self.max_concurrent = max_concurrent
         self.active_connections: Dict[str, threading.Thread] = {}
@@ -51,6 +56,29 @@ class ParallelSSHManager:
         self.build_script_path: Optional[str] = None
         self.build_start_callback: Optional[Callable[[str], None]] = None
         self.bindings_languages = bindings_languages
+        self.failure_lines = failure_lines
+
+    def build_command(self, remote_home_dir: str, tarball_name: str) -> str:
+        """
+        Build the shell command that runs the build agent on a remote host.
+
+        Args:
+            remote_home_dir: Absolute path of the remote user's home directory
+            tarball_name: File name of the tarball already copied there
+
+        Returns:
+            Shell command string to run over SSH
+        """
+        # Change to home directory and start build so working area is $HOME/build
+        build_cmd = (
+            f"cd '{remote_home_dir}' && python3 {Config.BUILD_SCRIPT_NAME} "
+            f"{tarball_name} --no-print-hostname"
+        )
+        if self.bindings_languages:
+            build_cmd += f" --bindings-languages {','.join(self.bindings_languages)}"
+        if self.failure_lines is not None:
+            build_cmd += f" --failure-lines {max(0, self.failure_lines)}"
+        return build_cmd
 
     def add_host(self, hostname: str, tarball: str) -> None:
         """
@@ -250,12 +278,7 @@ class ParallelSSHManager:
                 .replace(".tar.xz", "")
             )
 
-            # Change to home directory and start build so working area is $HOME/build
-            build_cmd = f"cd '{remote_home_dir}' && python3 {Config.BUILD_SCRIPT_NAME} {tarball_name} --no-print-hostname"
-            if self.bindings_languages:
-                build_cmd += (
-                    f" --bindings-languages {','.join(self.bindings_languages)}"
-                )
+            build_cmd = self.build_command(remote_home_dir, tarball_name)
 
             # Execute build command with real-time output monitoring
             if not ssh.client:

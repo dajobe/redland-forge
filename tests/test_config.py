@@ -73,9 +73,11 @@ class TestConfig(unittest.TestCase):
 
         self.assertIn("MAX_OUTPUT_LINES_PER_HOST", settings)
         self.assertIn("OUTPUT_BUFFER_OVERFLOW_MARGIN", settings)
+        self.assertIn("FAILURE_SUMMARY_LINES", settings)
 
         self.assertEqual(settings["MAX_OUTPUT_LINES_PER_HOST"], 100)
         self.assertEqual(settings["OUTPUT_BUFFER_OVERFLOW_MARGIN"], 3)
+        self.assertEqual(settings["FAILURE_SUMMARY_LINES"], 10)
 
     def test_logging_settings(self):
         """Test logging settings."""

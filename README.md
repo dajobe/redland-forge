@@ -1,12 +1,12 @@
 # Redland Forge - Distributed Build Orchestrator
 
-Redland Forge is a terminal based distributed build orchestrator that
-enables parallel building across multiple remote hosts with real-time
-monitoring through a terminal interface along with build
-coordination, timing analytics and progress estimation.
+Redland Forge is a terminal based distributed build orchestrator that enables
+parallel building across multiple remote hosts with real-time monitoring through
+a terminal interface along with build coordination, timing analytics and
+progress estimation.
 
-This was created as part of the [Redland Project](https://librdf.org/)
-for internal build testing.
+This was created as part of the [Redland Project](https://librdf.org/) for
+internal build testing.
 
 TL;DR:
 
@@ -17,26 +17,27 @@ uvx git+https://github.com/dajobe/redland-forge.git redland-1.1.0.tar.gz host
 ## Screenshot
 
 ![Redland Forge Terminal Interface](images/redland-forge-overview.png)
+
 *Redland Forge displaying real-time build progress across multiple remote hosts*
 
 ## Features
 
-- **Distributed Orchestration**: Coordinate builds across multiple
-  remote hosts with intelligent resource management.
-- **Real-time Monitoring**: Live terminal interface with build
-  progress tracking and status visualization.
-- **Parallel Execution**: Concurrent builds with configurable
-  concurrency limits.
-- **Build Intelligence**: Automatic step detection, timing analytics,
-  and progress estimation.
-- **SSH Integration**: Secure remote execution with connection
-  pooling and error recovery.
-- **Output Management**: Intelligent buffering and display of build
-  logs across hosts.
-- **Auto-Exit & Summaries**: Automatic completion handling with
-  comprehensive result reporting.
-- **Timing Cache**: Persistent build performance data for accurate
-  progress predictions.
+- **Distributed Orchestration**: Coordinate builds across multiple remote hosts
+  with intelligent resource management.
+- **Real-time Monitoring**: Live terminal interface with build progress tracking
+  and status visualization.
+- **Parallel Execution**: Concurrent builds with configurable concurrency
+  limits.
+- **Build Intelligence**: Automatic step detection, timing analytics, and
+  progress estimation.
+- **SSH Integration**: Secure remote execution with connection pooling and error
+  recovery.
+- **Output Management**: Intelligent buffering and display of build logs across
+  hosts.
+- **Auto-Exit & Summaries**: Automatic completion handling with comprehensive
+  result reporting.
+- **Timing Cache**: Persistent build performance data for accurate progress
+  predictions.
 
 ## Quick Start
 
@@ -59,6 +60,9 @@ cd redland-forge
 
 # Disable auto-exit
 ./redland-forge redland-1.1.0.tar.gz --no-auto-exit user@host1 user@host2
+
+# Show the last 25 lines of a failed step's output in the build summary
+./redland-forge redland-1.1.0.tar.gz --failure-lines 25 user@host1 user@host2
 ```
 
 The repository launcher uses `uv` when it is available, so it also works when
@@ -67,8 +71,8 @@ existing `.venv` in the project directory.
 
 ## Documentation
 
-- **[Architecture Guide](architecture.md)**: Detailed system
-  architecture and design.
+- **[Architecture Guide](architecture.md)**: Detailed system architecture and
+  design.
 - **[Testing Guide](testing.md)**: Testing strategies and infrastructure.
 - **[TODO.md](TODO.md)** for current development priorities.
 
@@ -104,6 +108,7 @@ hosts                        # One or more username@hostname pairs (can be comma
 
 ```bash
 --color MODE                 # Control color output: auto (default), always, or never
+--failure-lines N            # Trailing log lines of the failed step shown per FAILED host in the summary (default: 10, 0 disables)
 --debug                      # Enable debug logging to debug.log file
 ```
 
@@ -116,23 +121,21 @@ hosts                        # One or more username@hostname pairs (can be comma
 
 ## Build Timing Cache
 
-This system provides intelligent progress estimation by storing
-historical build timing data. This enables accurate progress
-estimates for ongoing builds based on previous performance data from
-the same hosts.
+This system provides intelligent progress estimation by storing historical build
+timing data. This enables accurate progress estimates for ongoing builds based
+on previous performance data from the same hosts.
 
 ### Key Features
 
-- **Progress Estimation**: Real-time progress estimates based on
-  historical data.
-- **Host-Specific Data**: Separate timing statistics for each remote
-  host.
-- **Global Build Retention**: Configurable limit on the number of
-  recent builds to keep.
-- **Time-Based Cleanup**: Automatic removal of data older than the
-  retention period.
-- **Demo Host Management**: Special handling for temporary/testing
-  hosts with shorter retention.
+- **Progress Estimation**: Real-time progress estimates based on historical
+  data.
+- **Host-Specific Data**: Separate timing statistics for each remote host.
+- **Global Build Retention**: Configurable limit on the number of recent builds
+  to keep.
+- **Time-Based Cleanup**: Automatic removal of data older than the retention
+  period.
+- **Demo Host Management**: Special handling for temporary/testing hosts with
+  shorter retention.
 
 ### Cache Configuration
 
@@ -163,47 +166,56 @@ The cache system supports both count-based and time-based retention:
 
 ### Build Summary Output
 
-When the application exits (either manually or via auto-exit), it prints a comprehensive summary of all build results to stdout.
+When the application exits (either manually or via auto-exit), it prints a
+comprehensive summary of all build results to stdout.
 
 Summary Includes:
 
 - **Total build time**: Overall duration from start to completion
-- **Success/failure counts**: Clear breakdown of build outcomes
-- **Per-host timing**: Individual build durations for each host
-- **Error details**: Specific error messages for failed builds
+- **Per-host status and timing**: A table with each host's result and build
+  duration, with the status coloured when colour output is enabled
+- **Failure diagnostics**: For each FAILED host, the build step that was running
+  (configure, make, check or install) and the last lines of that step's output,
+  so the cause is visible without opening the full log. Lines containing error
+  messages are preferred and highlighted, long lines are wrapped to the terminal
+  width, and `--failure-lines N` sets how many lines appear (0 disables this)
 - **Success rates**: Percentage and ratio of successful builds
 
 Example Output:
 
 ```diagram
-============================================================
-BUILD SUMMARY
-============================================================
-Total time: 12m 34s
+             BUILD SUMMARY
+            Total time: 12m 34s
 
-SUCCESSFUL BUILDS:
-  ✓ dajobe@foo (3m 12s)
-  ✓ dajobe@bar (4m 45s)
+┌────────────┬─────────┬────────────┐
+│    Host    │  Status │ Time Taken │
+├────────────┼─────────┼────────────┤
+│ dajobe@bar │ SUCCESS │       4m45s│
+│ dajobe@baz │ FAILED  │       1m23s│
+│ dajobe@foo │ SUCCESS │       3m12s│
+└────────────┴─────────┴────────────┘
 
-FAILED BUILDS:
-  ✗ dajobe@baz (1m 23s)
-    Error: Build failed during make step
+✗ Last 5 lines of 'configure' output for dajobe@baz:
+  │ configure failed (5.6 secs)
+  │ checking for libxml2... no
+  │ configure: error: libxml2 is not available - please get it from
+  │   https://gitlab.gnome.org/GNOME/libxml2/-/wikis/home
+  │ Full configure log: /home/dajobe/build/logs/configure.log
+  │ ✗ Build failed with exit code 1
 
 Overall: 2/3 builds successful (66.7%)
-============================================================
 ```
 
 ## Configuration
 
-All settings are centralized in `config.py`. For detailed
-configuration options including build timeouts, SSH settings, UI
-preferences, and advanced features, see the
-**[Architecture Guide](architecture.md)**.
+All settings are centralized in `config.py`. For detailed configuration options
+including build timeouts, SSH settings, UI preferences, and advanced features,
+see the **[Architecture Guide](architecture.md)**.
 
 ## Testing
 
-For detailed information about the testing architecture, strategies,
-and infrastructure, see the **[Testing Guide](testing.md)**.
+For detailed information about the testing architecture, strategies, and
+infrastructure, see the **[Testing Guide](testing.md)**.
 
 ## Dependencies
 
@@ -213,8 +225,8 @@ and infrastructure, see the **[Testing Guide](testing.md)**.
 
 ## Try It Now (No Installation Required)
 
-For the quickest way to try Redland Forge without installation, use
-`uvx` (requires [uv](https://github.com/astral-sh/uv)):
+For the quickest way to try Redland Forge without installation, use `uvx`
+(requires [uv](https://github.com/astral-sh/uv)):
 
 ```bash
 # Install uv first (one-time setup)
@@ -335,4 +347,5 @@ Key Features:
 Where this all came from, thanks for the 20 years of service:
 
 - `build-redland`: the shell script
-- `build-redland-on`: the Perl script that called the shell script. Note the RCS / CVS Id in the source.  If you know what these are, I salute you.
+- `build-redland-on`: the Perl script that called the shell script. Note the RCS
+  / CVS Id in the source.  If you know what these are, I salute you.

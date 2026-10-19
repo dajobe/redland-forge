@@ -54,6 +54,10 @@ class Config:
     MAX_OUTPUT_LINES_PER_HOST = 100
     OUTPUT_BUFFER_OVERFLOW_MARGIN = 3  # Lines to leave for "..." truncation
 
+    # Build summary settings
+    # Trailing lines of the failed step's log shown per FAILED host; 0 disables
+    FAILURE_SUMMARY_LINES = 10
+
     # Status update settings
     STATUS_UPDATE_INTERVAL_SECONDS = 0.1
 
@@ -157,6 +161,7 @@ class Config:
         return {
             "MAX_OUTPUT_LINES_PER_HOST": cls.MAX_OUTPUT_LINES_PER_HOST,
             "OUTPUT_BUFFER_OVERFLOW_MARGIN": cls.OUTPUT_BUFFER_OVERFLOW_MARGIN,
+            "FAILURE_SUMMARY_LINES": cls.FAILURE_SUMMARY_LINES,
         }
 
     @classmethod
@@ -232,6 +237,8 @@ class Config:
             if cls.MAX_OUTPUT_LINES_PER_HOST <= 0:
                 return False
             if cls.OUTPUT_BUFFER_OVERFLOW_MARGIN < 0:
+                return False
+            if cls.FAILURE_SUMMARY_LINES < 0:
                 return False
 
             # Validate status mappings

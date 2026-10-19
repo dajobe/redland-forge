@@ -16,6 +16,7 @@ from redland_forge.build_step_detector import (
     remove_step,
     reset_to_default_steps,
     detect_step_completion,
+    detect_failed_step,
     BUILD_STEPS,
 )
 
@@ -418,6 +419,61 @@ class TestBuildStepsIntegration(unittest.TestCase):
             for pattern in step.patterns:
                 # If we can access the pattern, it's valid
                 self.assertIsInstance(pattern.pattern, str)
+
+
+class TestDetectFailedStep(unittest.TestCase):
+    """Test cases for working out which step a build failed in."""
+
+    def test_no_output(self):
+        """Empty output gives no step and index 0."""
+        self.assertEqual(detect_failed_step([]), (None, 0))
+
+    def test_no_step_markers(self):
+        """Output without step markers gives no step and index 0."""
+        lines = ["SSH connection established", "✗ SSH connection failed"]
+        self.assertEqual(detect_failed_step(lines), (None, 0))
+
+    def test_failure_during_configure(self):
+        """The last detected step and the line that started it are returned."""
+        lines = [
+            "Building raptor2 version 2.0.17",
+            "Extracting tarball",
+            "Running configure",
+            "checking for gcc... gcc",
+            "configure: error: libxml2 is required",
+            "✗ Build failed with exit code 1",
+        ]
+        self.assertEqual(detect_failed_step(lines), ("configure", 2))
+
+    def test_failure_during_make_check(self):
+        """A failure after make succeeded is attributed to the check step."""
+        lines = [
+            "Running configure",
+            "configure succeeded",
+            "Running make",
+            "make succeeded",
+            "Running make check",
+            "FAIL: test_foo",
+            "✗ Build failed with exit code 2",
+        ]
+        step, start = detect_failed_step(lines)
+        self.assertEqual(step, "check")
+        self.assertEqual(lines[start], "Running make check")
+
+    def test_failure_during_install(self):
+        """An install failure is attributed to the install step."""
+        lines = [
+            "Running make",
+            "make succeeded",
+            "Running make install",
+            "install: cannot create directory '/usr/local/lib': Permission denied",
+        ]
+        self.assertEqual(detect_failed_step(lines), ("install", 2))
+
+    def test_lower_priority_marker_does_not_regress(self):
+        """A later lower-priority marker does not move the step backwards."""
+        lines = ["Running make", "Running configure", "error: boom"]
+        self.assertEqual(detect_failed_step(lines), ("make", 0))
 
 
 if __name__ == "__main__":

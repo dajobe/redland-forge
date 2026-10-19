@@ -244,5 +244,35 @@ class TestParallelSSHManagerStatusTracking(unittest.TestCase):
         self.assertEqual(summary, expected)
 
 
+class TestParallelSSHManagerBuildCommand(unittest.TestCase):
+    """Test the remote build agent command line."""
+
+    def test_default_command(self):
+        """Without options only the tarball and hostname flag are passed."""
+        manager = ParallelSSHManager()
+        self.assertIsNone(manager.failure_lines)
+        self.assertEqual(
+            manager.build_command("/home/user", "redland-1.0.tar.gz"),
+            f"cd '/home/user' && python3 {Config.BUILD_SCRIPT_NAME} "
+            "redland-1.0.tar.gz --no-print-hostname",
+        )
+
+    def test_failure_lines_and_bindings_are_passed(self):
+        """--failure-lines and --bindings-languages reach the build agent."""
+        manager = ParallelSSHManager(
+            bindings_languages=["python", "perl"], failure_lines=7
+        )
+        command = manager.build_command("/home/user", "redland-1.0.tar.gz")
+        self.assertTrue(
+            command.endswith("--bindings-languages python,perl --failure-lines 7")
+        )
+
+    def test_zero_failure_lines_is_passed(self):
+        """--failure-lines 0 is passed so the agent prints no tail."""
+        manager = ParallelSSHManager(failure_lines=0)
+        command = manager.build_command("/home/user", "redland-1.0.tar.gz")
+        self.assertTrue(command.endswith("--failure-lines 0"))
+
+
 if __name__ == "__main__":
     unittest.main()

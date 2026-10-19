@@ -8,6 +8,23 @@ Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Failure diagnostics in the build summary. Each FAILED host now shows the build
+  step that was running (configure, make, check or install) and the last lines
+  of that step's output under the summary table, so the cause is visible without
+  opening the full log. Lines containing error messages are preferred and
+  highlighted, long lines wrap to the terminal width, and the remote build agent
+  now reports the tail of a failed step's captured output and the path of its
+  full log.
+- `--failure-lines N` option and `Config.FAILURE_SUMMARY_LINES` setting to
+  control how many lines are shown (default 10, 0 disables).
+
+### Changed
+
+- The build summary no longer prints `===` rule lines, and the status column and
+  overall result are coloured when colour output is enabled.
+
 ### Fixed
 
 - Fixed display flicker. The renderer no longer clears the screen and reprints

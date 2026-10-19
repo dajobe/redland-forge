@@ -28,6 +28,7 @@ from .color_manager import ColorManager, set_color_mode, supports_color, coloriz
 from .exception_handler import ExceptionHandler, ExceptionSeverity
 from .auto_exit_manager import AutoExitManager
 from .build_summary_collector import BuildSummaryCollector
+from .build_step_detector import detect_failed_step
 from .progress_display_manager import ProgressDisplayManager
 from .version import get_version
 
@@ -71,6 +72,7 @@ class BuildTUI:
         cache_enabled: Optional[bool] = None,
         progress_enabled: Optional[bool] = None,
         bindings_languages: Optional[List[str]] = None,
+        failure_lines: Optional[int] = None,
     ):
         try:
             logging.debug("Initializing BuildTUI")
@@ -117,9 +119,16 @@ class BuildTUI:
             logging.debug(f"Terminal type: {self.term.type}")
             logging.debug(f"Terminal kind: {self.term.kind}")
 
+            failure_lines = (
+                failure_lines
+                if failure_lines is not None
+                else Config.FAILURE_SUMMARY_LINES
+            )
+
             self.ssh_manager = ParallelSSHManager(
                 max_concurrent or min(4, len(hosts)),
                 bindings_languages=bindings_languages,
+                failure_lines=failure_lines,
             )
 
             # Set build script path using the helper function
@@ -153,7 +162,9 @@ class BuildTUI:
             )
 
             # Initialize build summary collector
-            self.build_summary_collector = BuildSummaryCollector()
+            self.build_summary_collector = BuildSummaryCollector(
+                failure_lines=failure_lines
+            )
 
             # Use command-line parameters if provided, otherwise use config defaults
             auto_exit_delay = (
@@ -1326,6 +1337,8 @@ class BuildTUI:
                     # This is a new completion, record it
                     success = result["status"] == "SUCCESS"
                     error_message = None
+                    failed_step: Optional[str] = None
+                    failed_step_output: List[str] = []
 
                     # Try to extract error message from output
                     if not success and result.get("output"):
@@ -1339,6 +1352,15 @@ class BuildTUI:
                             ):
                                 error_message = line.strip()
                                 break
+
+                        # Attribute the failure to the build step that was
+                        # running, and keep only that step's output for the
+                        # summary excerpt
+                        failed_step, step_start = detect_failed_step(output_lines)
+                        section = self.host_sections.get(host_name)
+                        if failed_step is None and section and section.current_step:
+                            failed_step = section.current_step
+                        failed_step_output = list(output_lines[step_start:])
 
                     # Calculate total time before stopping tracking
                     total_time = None
@@ -1357,6 +1379,8 @@ class BuildTUI:
                         success=success,
                         error_message=error_message,
                         total_time=total_time,
+                        failed_step=failed_step,
+                        output_lines=failed_step_output,
                     )
 
                     # Record timing data in cache if available
@@ -1563,6 +1587,17 @@ Hosts file format:
         action="store_true",
         help="Disable progress display",
     )
+    parser.add_argument(
+        "--failure-lines",
+        type=int,
+        default=Config.FAILURE_SUMMARY_LINES,
+        metavar="N",
+        help=(
+            "Number of trailing log lines from the failed step to show under "
+            f"each FAILED host in the build summary (default: "
+            f"{Config.FAILURE_SUMMARY_LINES}, 0 disables)"
+        ),
+    )
 
     parser.add_argument(
         "--cleanup-demo-hosts",
@@ -1590,6 +1625,9 @@ Hosts file format:
         and not args.hosts_file
     ):
         parser.error("Either hosts or --hosts-file must be specified")
+
+    if args.failure_lines < 0:
+        parser.error("--failure-lines must be 0 or a positive number")
 
     return args
 
@@ -1747,6 +1785,7 @@ def _main_impl() -> int:
             cache_enabled=cache_enabled,
             progress_enabled=progress_enabled,
             bindings_languages=bindings_languages,
+            failure_lines=args.failure_lines,
         )
         logging.debug("BuildTUI instance created successfully, about to call run()")
         tui.run()
