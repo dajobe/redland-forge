@@ -2,14 +2,14 @@
 
 ## Overview
 
-Redland Forge is a distributed build orchestrator for managing build
-processes over tarballs constructed with autoconf suite (configure,
-make, make check, make install steps). It coordinates builds across
-multiple remote hosts in parallel, providing real-time monitoring,
-progress tracking, and comprehensive build management capabilities.
+Redland Forge is a distributed build orchestrator for managing build processes
+over tarballs constructed with autoconf suite (configure, make, make check, make
+install steps). It coordinates builds across multiple remote hosts in parallel,
+providing real-time monitoring, progress tracking, and comprehensive build
+management capabilities.
 
-**Note**: Testing architecture and practices are documented
-separately in `testing.md`.
+**Note**: Testing architecture and practices are documented separately in
+`testing.md`.
 
 ## Project Structure
 
@@ -33,6 +33,7 @@ redland-forge/
 │   ├── host_section.py           # Individual host display logic
 │   ├── statistics_manager.py     # Build statistics and progress tracking
 │   ├── renderer.py               # UI rendering and display management
+│   ├── screen_buffer.py          # Frame buffer with row-level change detection
 │   ├── input_handler.py          # Keyboard input processing and navigation
 │   ├── parallel_ssh_manager.py   # Parallel SSH connection management
 │   ├── ssh_connection.py         # SSH connection and file transfer
@@ -88,8 +89,8 @@ redland-forge/
 
 ### Application Entry Point
 
-- **`redland-forge.py`** - Main entry point with argument parsing
-  and application orchestration.
+- **`redland-forge.py`** - Main entry point with argument parsing and
+  application orchestration.
 - Thin wrapper that creates and runs the `BuildTUI` instance
 - **`build-agent.py`** - Remote build execution script for target hosts
 
@@ -104,11 +105,13 @@ redland-forge/
 
 ### Python Version Requirements
 
-Redland Forge requires **Python 3.7+** as the minimum supported version. This requirement is driven by the following technical considerations:
+Redland Forge requires **Python 3.7+** as the minimum supported version. This
+requirement is driven by the following technical considerations:
 
 #### **Python 3.7+ Features Used**
 
-- **Dataclasses** (`@dataclass` decorator): Used extensively for structured data representation
+- **Dataclasses** (`@dataclass` decorator): Used extensively for structured data
+  representation
   - `BuildResult` class in `src/build_summary_collector.py`
   - `CacheEntry` class in `src/build_timing_cache.py`
   - Provides clean, type-safe data structures without boilerplate
@@ -122,7 +125,8 @@ Redland Forge requires **Python 3.7+** as the minimum supported version. This re
 
 #### **Version Compatibility Analysis**
 
-- **Python 3.6**: Would require converting dataclasses to regular classes (significant refactoring)
+- **Python 3.6**: Would require converting dataclasses to regular classes
+  (significant refactoring)
 - **Python 3.7**: Optimal balance of modern features and wide adoption
 - **Python 3.8+**: Supported but not required (importlib.metadata has fallback)
 - **Python 3.11+**: tomllib usage has fallback to tomli for older versions
@@ -139,11 +143,13 @@ Redland Forge requires **Python 3.7+** as the minimum supported version. This re
 
 - **blessed**: Terminal UI and cross-platform input handling
 - **paramiko**: SSH/SFTP connections for remote build execution
-- **pytest**: Comprehensive testing framework with 17 test modules covering all major components
+- **pytest**: Comprehensive testing framework with 17 test modules covering all
+  major components
 
 #### **Development Tools**
 
-- **MyPy**: Static type checking with Python 3.9+ requirement (separate from runtime)
+- **MyPy**: Static type checking with Python 3.9+ requirement (separate from
+  runtime)
 - **Black**: Code formatting for consistent style
 - **Flake8**: Linting and code quality checks
 
@@ -152,7 +158,8 @@ Redland Forge requires **Python 3.7+** as the minimum supported version. This re
 - **Type Safety**: Comprehensive type hints for maintainability
 - **Modular Architecture**: Clear separation of concerns across 20+ modules
 - **Terminal-First UI**: Rich terminal interface with real-time updates
-- **Cross-Platform**: Works on macOS, Linux, and Windows (with appropriate terminal)
+- **Cross-Platform**: Works on macOS, Linux, and Windows (with appropriate
+  terminal)
 
 #### **Performance Considerations**
 
@@ -164,8 +171,8 @@ Redland Forge requires **Python 3.7+** as the minimum supported version. This re
 
 ### 1. SSH and Build Management
 
-- **`src/parallel_ssh_manager.py`** - Manages parallel SSH connections
-  and build execution.
+- **`src/parallel_ssh_manager.py`** - Manages parallel SSH connections and build
+  execution.
   - Handles concurrent build processes across multiple hosts
   - Manages connection queue and active connections
   - Transfers build scripts and tarballs to remote hosts
@@ -194,6 +201,14 @@ Redland Forge requires **Python 3.7+** as the minimum supported version. This re
   - Handles header, footer, and host sections
   - Manages color schemes and visual indicators
   - Provides different rendering modes (normal, full-screen, menu)
+- **`src/screen_buffer.py`** - Frame buffer between the renderer and the
+  terminal
+  - Each frame is composed off-screen as a list of rows
+  - Flushing compares the frame with the previous one and writes only the rows
+    that changed, in a single write, so the screen is never cleared between
+    frames and does not flicker
+  - A terminal resize, or `invalidate()` after something else has drawn on the
+    screen (the help overlay), forces a full repaint
 
 #### Host Display
 
@@ -315,31 +330,42 @@ Redland Forge requires **Python 3.7+** as the minimum supported version. This re
 
 ### Core Components Overview
 
-The application uses a modular architecture with clear separation of concerns. The following core components work together to provide comprehensive build monitoring:
+The application uses a modular architecture with clear separation of concerns.
+The following core components work together to provide comprehensive build
+monitoring:
 
 #### Core Orchestration
 
 - **BuildTUI** (`src/app.py`): Main orchestrator and UI controller
-- **LayoutManager** (`src/layout_manager.py`): Terminal layout and host section positioning
-- **StatisticsManager** (`src/statistics_manager.py`): Build progress and statistics calculation
+- **LayoutManager** (`src/layout_manager.py`): Terminal layout and host section
+  positioning
+- **StatisticsManager** (`src/statistics_manager.py`): Build progress and
+  statistics calculation
 
 #### Host Management
 
-- **HostSection** (`src/host_section.py`): Individual host display and state management
-- **SSHConnection** (`src/ssh_connection.py`): Remote connection and command execution
-- **OutputBuffer** (`src/output_buffer.py`): Output buffering and line management
+- **HostSection** (`src/host_section.py`): Individual host display and state
+  management
+- **SSHConnection** (`src/ssh_connection.py`): Remote connection and command
+  execution
+- **OutputBuffer** (`src/output_buffer.py`): Output buffering and line
+  management
 
 #### Data Processing
 
-- **TextFormatter** (`src/text_formatter.py`): Text formatting and display utilities
+- **TextFormatter** (`src/text_formatter.py`): Text formatting and display
+  utilities
 - **Config** (`src/config.py`): Centralized configuration management
 - **BuildStepDetector** (`src/build_step_detector.py`): Build phase detection
 
 #### Advanced Features
 
-- **AutoExitManager** (`src/auto_exit_manager.py`): Auto-exit timing and countdown management
-- **BuildSummaryCollector** (`src/build_summary_collector.py`): Build result collection and summary generation
-- **ProgressDisplayManager** (`src/progress_display_manager.py`): Progress display utilities
+- **AutoExitManager** (`src/auto_exit_manager.py`): Auto-exit timing and
+  countdown management
+- **BuildSummaryCollector** (`src/build_summary_collector.py`): Build result
+  collection and summary generation
+- **ProgressDisplayManager** (`src/progress_display_manager.py`): Progress
+  display utilities
 
 ## Data Flow Architecture
 

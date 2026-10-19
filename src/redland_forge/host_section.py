@@ -9,8 +9,7 @@ import logging
 import time
 from typing import List, Dict, Any, Optional, Callable
 
-from blessed import Terminal
-
+from .screen_buffer import ScreenBuffer
 from .output_buffer import OutputBuffer
 from .text_formatter import TextFormatter, visual_length, format_duration
 from .config import Config
@@ -23,7 +22,7 @@ class BorderRenderer:
 
     @staticmethod
     def draw_top_border(
-        term: Terminal,
+        screen: ScreenBuffer,
         y: int,
         width: int,
         border_color: Optional[str] = None,
@@ -46,12 +45,11 @@ class BorderRenderer:
             + "┐"
             + ColorManager.get_ansi_color("RESET")
         )
-        with term.location(1, y):
-            print(border)
+        screen.write_line(y, border, x=1)
 
     @staticmethod
     def draw_bottom_border(
-        term: Terminal,
+        screen: ScreenBuffer,
         y: int,
         width: int,
         border_color: Optional[str] = None,
@@ -74,12 +72,11 @@ class BorderRenderer:
             + "┘"
             + ColorManager.get_ansi_color("RESET")
         )
-        with term.location(1, y):
-            print(border)
+        screen.write_line(y, border, x=1)
 
     @staticmethod
     def draw_middle_border(
-        term: Terminal,
+        screen: ScreenBuffer,
         y: int,
         width: int,
         border_color: Optional[str] = None,
@@ -102,12 +99,11 @@ class BorderRenderer:
             + "┤"
             + ColorManager.get_ansi_color("RESET")
         )
-        with term.location(1, y):
-            print(border)
+        screen.write_line(y, border, x=1)
 
     @staticmethod
     def draw_content_line(
-        term: Terminal,
+        screen: ScreenBuffer,
         y: int,
         content: str,
         width: int,
@@ -119,12 +115,13 @@ class BorderRenderer:
                 ColorManager.DEFAULT_BORDER_COLOR
             )
         line = TextFormatter.build_bordered_line(content, width, "│ ", " │")
-        with term.location(1, y):
-            print(border_color + line + ColorManager.get_ansi_color("RESET"))
+        screen.write_line(
+            y, border_color + line + ColorManager.get_ansi_color("RESET"), x=1
+        )
 
     @staticmethod
     def draw_empty_line(
-        term: Terminal, y: int, width: int, border_color: Optional[str] = None
+        screen: ScreenBuffer, y: int, width: int, border_color: Optional[str] = None
     ) -> None:
         """Draw an empty line with borders."""
         if border_color is None:
@@ -138,15 +135,18 @@ class BorderRenderer:
             + "│"
             + ColorManager.get_ansi_color("RESET")
         )
-        with term.location(1, y):
-            print(line)
+        screen.write_line(y, line, x=1)
 
 
 class HostSection:
     """Represents a host section in the TUI."""
 
     def __init__(
-        self, hostname: str, start_y: int, height: int, step_change_callback: Optional[Callable] = None
+        self,
+        hostname: str,
+        start_y: int,
+        height: int,
+        step_change_callback: Optional[Callable] = None,
     ) -> None:
         """
         Initialize a host section.
@@ -361,15 +361,15 @@ class HostSection:
 
         return ""
 
-    def render(self, term: Terminal, is_focused: bool = False) -> None:
+    def render(self, screen: ScreenBuffer, is_focused: bool = False) -> None:
         """
         Render the host section with a drawn box.
 
         Args:
-            term: Terminal object for rendering
+            screen: Frame buffer to draw into
             is_focused: Whether this host is currently focused
         """
-        if not self._should_render(term):
+        if not self._should_render(screen):
             return
 
         # Log state periodically for debugging (every 10 seconds)
@@ -381,63 +381,63 @@ class HostSection:
             self.log_current_state()
             self._last_state_log = current_time
 
-        box_width = term.width - Config.TERMINAL_MARGIN
-        self._draw_borders(term, box_width, is_focused)
-        self._render_header(term, box_width, is_focused)
-        self._render_output_lines(term, box_width)
+        box_width = screen.width - Config.TERMINAL_MARGIN
+        self._draw_borders(screen, box_width, is_focused)
+        self._render_header(screen, box_width, is_focused)
+        self._render_output_lines(screen, box_width)
 
-    def _should_render(self, term: Terminal) -> bool:
+    def _should_render(self, screen: ScreenBuffer) -> bool:
         """
         Check if this section should be rendered.
 
         Args:
-            term: Terminal object
+            screen: Frame buffer to draw into
 
         Returns:
             True if section should be rendered, False otherwise
         """
-        if self.start_y + self.height > term.height - Config.FOOTER_HEIGHT:
+        if self.start_y + self.height > screen.height - Config.FOOTER_HEIGHT:
             logging.debug(
                 f"Host section {self.hostname} would render outside bounds "
-                f"(y={self.start_y}, height={self.height}, term_height={term.height})"
+                f"(y={self.start_y}, height={self.height}, term_height={screen.height})"
             )
             return False
         return True
 
     def _draw_borders(
-        self, term: Terminal, box_width: int, is_focused: bool = False
+        self, screen: ScreenBuffer, box_width: int, is_focused: bool = False
     ) -> None:
         """
         Draw the border lines for this section.
 
         Args:
-            term: Terminal object
+            screen: Frame buffer to draw into
             box_width: Width of the box
             is_focused: Whether this host is currently focused
         """
         # Top border
         BorderRenderer.draw_top_border(
-            term, self.start_y, box_width, is_focused=is_focused
+            screen, self.start_y, box_width, is_focused=is_focused
         )
 
         # Middle border
         BorderRenderer.draw_middle_border(
-            term, self.start_y + 2, box_width, is_focused=is_focused
+            screen, self.start_y + 2, box_width, is_focused=is_focused
         )
 
         # Bottom border
         BorderRenderer.draw_bottom_border(
-            term, self.start_y + self.height - 1, box_width, is_focused=is_focused
+            screen, self.start_y + self.height - 1, box_width, is_focused=is_focused
         )
 
     def _render_header(
-        self, term: Terminal, box_width: int, is_focused: bool = False
+        self, screen: ScreenBuffer, box_width: int, is_focused: bool = False
     ) -> None:
         """
         Render the header line with status information.
 
         Args:
-            term: Terminal object
+            screen: Frame buffer to draw into
             box_width: Width of the box
             is_focused: Whether this host is currently focused
         """
@@ -496,15 +496,15 @@ class HostSection:
 
         # Draw the header line
         BorderRenderer.draw_content_line(
-            term, self.start_y + 1, header_content, box_width
+            screen, self.start_y + 1, header_content, box_width
         )
 
-    def _render_output_lines(self, term: Terminal, box_width: int) -> None:
+    def _render_output_lines(self, screen: ScreenBuffer, box_width: int) -> None:
         """
         Render the output lines section.
 
         Args:
-            term: Terminal object
+            screen: Frame buffer to draw into
             box_width: Width of the box
         """
         output_start = self.start_y + 3
@@ -527,12 +527,12 @@ class HostSection:
 
             # Draw the line
             BorderRenderer.draw_content_line(
-                term, output_start + i, formatted_line, box_width
+                screen, output_start + i, formatted_line, box_width
             )
 
         # Fill remaining lines with empty space
         self._fill_remaining_lines(
-            term, output_start, len(display_lines), max_lines, box_width
+            screen, output_start, len(display_lines), max_lines, box_width
         )
 
     def _prepare_display_lines(
@@ -595,7 +595,7 @@ class HostSection:
 
     def _fill_remaining_lines(
         self,
-        term: Terminal,
+        screen: ScreenBuffer,
         output_start: int,
         lines_rendered: int,
         max_lines: int,
@@ -605,7 +605,7 @@ class HostSection:
         Fill remaining lines with empty space.
 
         Args:
-            term: Terminal object
+            screen: Frame buffer to draw into
             output_start: Starting Y position for output
             lines_rendered: Number of lines already rendered
             max_lines: Maximum number of lines
@@ -616,7 +616,7 @@ class HostSection:
                 output_start + i >= self.start_y + self.height - 1
             ):  # Leave room for bottom border
                 break
-            BorderRenderer.draw_empty_line(term, output_start + i, box_width)
+            BorderRenderer.draw_empty_line(screen, output_start + i, box_width)
 
     def get_display_hostname(self) -> str:
         """

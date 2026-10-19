@@ -22,6 +22,9 @@ def create_mock_terminal():
     mock_terminal.height = 24
     # Mock the clear method
     mock_terminal.clear.return_value = ""
+    mock_terminal.move_yx.return_value = ""
+    mock_terminal.clear_eol = ""
+    mock_terminal.stream = Mock()
     # Mock the location context manager
     mock_location = Mock()
     mock_location.__enter__ = Mock(return_value=None)
@@ -168,7 +171,7 @@ class TestRendererHostSectionRendering(unittest.TestCase):
         )
 
         self.assertEqual(visible_count, 1)
-        mock_section.render.assert_called_once_with(self.mock_terminal, False)
+        mock_section.render.assert_called_once_with(self.renderer.screen, False)
 
     def test_render_host_sections_success_recent(self):
         """Test rendering host sections with recent success."""
@@ -185,7 +188,7 @@ class TestRendererHostSectionRendering(unittest.TestCase):
         )
 
         self.assertEqual(visible_count, 1)
-        mock_section.render.assert_called_once_with(self.mock_terminal, False)
+        mock_section.render.assert_called_once_with(self.renderer.screen, False)
 
     def test_render_host_sections_success_old(self):
         """Test rendering host sections with old success."""
@@ -219,7 +222,7 @@ class TestRendererHostSectionRendering(unittest.TestCase):
         )
 
         self.assertEqual(visible_count, 1)
-        mock_section.render.assert_called_once_with(self.mock_terminal, False)
+        mock_section.render.assert_called_once_with(self.renderer.screen, False)
 
     def test_render_host_sections_failed_old(self):
         """Test rendering host sections with old failure."""
@@ -268,40 +271,35 @@ class TestRendererCompletionMessage(unittest.TestCase):
         connection_queue = []
         active_connections = {}
 
-        # Should not call print when hosts are visible
-        with patch("builtins.print") as mock_print:
-            self.renderer.render_completion_message(
-                visible_hosts, ssh_results, connection_queue, active_connections
-            )
-            mock_print.assert_not_called()
+        # Should not draw anything when hosts are visible
+        self.renderer.render_completion_message(
+            visible_hosts, ssh_results, connection_queue, active_connections
+        )
+        self.assertEqual(self.renderer.screen.get_row(6), "")
 
     def test_render_completion_message_all_completed(self):
         """Test completion message when all builds are completed."""
-        visible_hosts = []
+        visible_hosts = 0
         ssh_results = {"host1": {"status": "SUCCESS"}}
         connection_queue = []
         active_connections = {}
 
-        with patch("builtins.print") as mock_print:
-            self.renderer.render_completion_message(
-                visible_hosts, ssh_results, connection_queue, active_connections
-            )
-            # Should call print for the completion message
-            self.assertGreater(mock_print.call_count, 0)
+        self.renderer.render_completion_message(
+            visible_hosts, ssh_results, connection_queue, active_connections
+        )
+        self.assertIn("All visible builds completed!", self.renderer.screen.get_row(6))
 
     def test_render_completion_message_processing(self):
         """Test completion message when builds are still processing."""
-        visible_hosts = []
+        visible_hosts = 0
         ssh_results = {}
         connection_queue = []
         active_connections = {"host1": Mock()}
 
-        with patch("builtins.print") as mock_print:
-            self.renderer.render_completion_message(
-                visible_hosts, ssh_results, connection_queue, active_connections
-            )
-            # Should call print for the processing message
-            self.assertGreater(mock_print.call_count, 0)
+        self.renderer.render_completion_message(
+            visible_hosts, ssh_results, connection_queue, active_connections
+        )
+        self.assertIn("Processing 1 hosts", self.renderer.screen.get_row(6))
 
 
 class TestRendererUtilityMethods(unittest.TestCase):
@@ -314,16 +312,38 @@ class TestRendererUtilityMethods(unittest.TestCase):
         self.renderer = Renderer(self.mock_terminal, self.mock_statistics_manager)
 
     def test_clear_screen(self):
-        """Test screen clearing."""
-        with patch("builtins.print") as mock_print:
-            self.renderer.clear_screen()
-            mock_print.assert_called_once()
+        """Test that clear_screen forces a full redraw on the next flush."""
+        self.renderer.screen.flush()
+        self.mock_terminal.clear.reset_mock()
+        self.renderer.clear_screen()
+        self.renderer.screen.flush()
+        self.mock_terminal.clear.assert_called_once()
+
+    def test_invalidate_requests_render(self):
+        """Test that invalidate asks for an immediate render."""
+        self.renderer.last_clear = time.time()
+        self.renderer.last_render = time.time()
+        self.assertFalse(self.renderer.needs_render(False, False))
+        self.renderer.invalidate()
+        self.assertTrue(self.renderer.needs_render(False, False))
+
+    def test_request_render(self):
+        """Test that a requested render bypasses the minimum interval."""
+        self.renderer.last_clear = time.time()
+        self.renderer.last_render = time.time()
+        self.assertFalse(self.renderer.needs_render(True, False))
+        self.renderer.request_render()
+        self.assertTrue(self.renderer.needs_render(True, False))
+        self.renderer.update_timestamps(False)
+        self.assertFalse(self.renderer.render_requested)
 
     def test_flush_output(self):
-        """Test output flushing."""
-        with patch("sys.stdout.flush") as mock_flush:
-            self.renderer.flush_output()
-            mock_flush.assert_called_once()
+        """Test output flushing writes the frame to the terminal stream."""
+        self.renderer.screen.write_line(0, "hello")
+        self.renderer.flush_output()
+        self.mock_terminal.stream.write.assert_called_once()
+        self.assertIn("hello", self.mock_terminal.stream.write.call_args[0][0])
+        self.mock_terminal.stream.flush.assert_called_once()
 
     def test_update_timestamps(self):
         """Test timestamp updates."""
@@ -373,17 +393,47 @@ class TestRendererIntegration(unittest.TestCase):
             "total_completed": 0,
         }
 
-        with patch("builtins.print") as mock_print:
-            self.renderer.render_full_ui(
-                tarball,
-                host_sections,
-                ssh_results,
-                connection_queue,
-                active_connections,
-                focused_host=None,
-            )
-            # Should call print multiple times for the UI
-            self.assertGreater(mock_print.call_count, 0)
+        self.renderer.render_full_ui(
+            tarball,
+            host_sections,
+            ssh_results,
+            connection_queue,
+            active_connections,
+            focused_host=None,
+        )
+        # The frame is written to the terminal stream in a single write
+        self.mock_terminal.stream.write.assert_called_once()
+        frame = self.mock_terminal.stream.write.call_args[0][0]
+        self.assertIn(Config.APP_NAME, frame)
+        self.assertIn("Global Status", frame)
+
+    def test_render_full_ui_only_writes_changed_rows(self):
+        """Test that an unchanged frame writes nothing and a change writes one row."""
+        stats = {
+            "visible_hosts": 0,
+            "total_hosts": 0,
+            "active": 0,
+            "completed": 0,
+            "failed": 0,
+            "overall_progress": 0.0,
+            "total_completed": 0,
+        }
+        self.mock_statistics_manager.calculate_statistics.return_value = stats
+        self.renderer.render_full_ui("test.tar.gz", {}, {}, [], {}, has_updates=True)
+        self.mock_terminal.stream.write.reset_mock()
+
+        self.renderer.last_render = 0
+        self.renderer.render_full_ui("test.tar.gz", {}, {}, [], {}, has_updates=True)
+        self.mock_terminal.stream.write.assert_not_called()
+
+        stats = dict(stats, active=1)
+        self.mock_statistics_manager.calculate_statistics.return_value = stats
+        self.renderer.last_render = 0
+        self.renderer.render_full_ui("test.tar.gz", {}, {}, [], {}, has_updates=True)
+        self.mock_terminal.stream.write.assert_called_once()
+        frame = self.mock_terminal.stream.write.call_args[0][0]
+        self.assertIn("1 active", frame)
+        self.assertNotIn(Config.APP_NAME, frame)
 
     def test_render_full_ui_exception_fallback(self):
         """Test fallback to simple output mode on exception."""

@@ -863,8 +863,10 @@ class BuildTUI:
             except (EOFError, KeyboardInterrupt):
                 pass
         finally:
-            # Restore screen by triggering a render
+            # The overlay drew over the frame, so repaint everything next render
             logging.debug("Help screen closed, restoring display")
+            if hasattr(self, "renderer"):
+                self.renderer.invalidate()
 
     def _draw_positioned_help_overlay(
         self, start_x: int, start_y: int, width: int, height: int
@@ -1196,6 +1198,9 @@ class BuildTUI:
             on_home=self._on_home,
             on_end=self._on_end,
         )
+
+        # Key presses change what is shown, so render on the next loop pass
+        self.renderer.request_render()
 
     def run(self) -> None:
         """Main UI loop."""

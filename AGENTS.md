@@ -1,10 +1,9 @@
 # Redland Forge Overview
 
-Redland Forge is a distributed build orchestrator for managing
-parallel builds across multiple remote hosts. It orchestrates
-autoconf-based builds (configure, make, make check, make install)
-with real-time status updates, progress tracking and comprehensive
-build management.
+Redland Forge is a distributed build orchestrator for managing parallel builds
+across multiple remote hosts. It orchestrates autoconf-based builds (configure,
+make, make check, make install) with real-time status updates, progress tracking
+and comprehensive build management.
 
 ## Architecture
 
@@ -17,24 +16,32 @@ The project uses a modular architecture with clear separation of concerns:
 
 ### Core Application (`src/redland_forge/`)
 
-- **`app.py`**: Main `BuildTUI` class - orchestrates the entire application and main event loop
-- **`config.py`**: Centralized configuration management with all application settings
-- **`parallel_ssh_manager.py`**: Manages concurrent SSH connections and build execution
-- **`ssh_connection.py`**: Low-level SSH connection management and file transfers
+- **`app.py`**: Main `BuildTUI` class - orchestrates the entire application and
+  main event loop
+- **`config.py`**: Centralized configuration management with all application
+  settings
+- **`parallel_ssh_manager.py`**: Manages concurrent SSH connections and build
+  execution
+- **`ssh_connection.py`**: Low-level SSH connection management and file
+  transfers
 
 ### UI System
 
 - **`layout_manager.py`**: Terminal layout calculation and host positioning
 - **`renderer.py`**: Complete UI rendering and display management
+- **`screen_buffer.py`**: Off-screen frame buffer that writes only changed rows
+  to the terminal
 - **`host_section.py`**: Individual host display and state management
 - **`input_handler.py`**: Keyboard input processing and navigation
 
 ### Data Management
 
 - **`statistics_manager.py`**: Build progress calculation and tracking
-- **`build_timing_cache.py`**: Persistent storage of historical build timing data
+- **`build_timing_cache.py`**: Persistent storage of historical build timing
+  data
 - **`output_buffer.py`**: Log output buffering with configurable size limits
-- **`build_step_detector.py`**: Automatic detection of build phases from output patterns
+- **`build_step_detector.py`**: Automatic detection of build phases from output
+  patterns
 
 ### Utility Components  
 
@@ -42,7 +49,8 @@ The project uses a modular architecture with clear separation of concerns:
 - **`color_manager.py`**: ANSI color scheme management
 - **`exception_handler.py`**: Centralized exception management
 - **`auto_exit_manager.py`**: Auto-exit timing and countdown functionality
-- **`build_summary_collector.py`**: Build result collection and summary reporting
+- **`build_summary_collector.py`**: Build result collection and summary
+  reporting
 
 ## Development Environment
 
@@ -177,7 +185,8 @@ All settings are centralized in `config.py` including:
 
 ## Build System Integration
 
-- Supports standard autoconf/automake workflow (configure, make, make check, make install)
+- Supports standard autoconf/automake workflow (configure, make, make check,
+  make install)
 - Automatic detection of build phases from output patterns
 - Progress estimation based on historical timing data
 - Comprehensive error handling and recovery mechanisms
@@ -201,7 +210,8 @@ All settings are centralized in `config.py` including:
 
 ### Modifying UI Elements
 
-1. UI changes typically involve `renderer.py`, `layout_manager.py`, or `host_section.py`
+1. UI changes typically involve `renderer.py`, `layout_manager.py`, or
+   `host_section.py`
 2. Test with different terminal sizes
 3. Verify color schemes work in different terminal environments
 4. Update input handling if adding interactive elements

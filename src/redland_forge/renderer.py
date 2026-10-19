@@ -17,7 +17,8 @@ from blessed import Terminal
 from .config import Config
 from .color_manager import ColorManager
 from .host_section import Colors
-from .text_formatter import visual_length
+from .screen_buffer import ScreenBuffer
+from .text_formatter import TextFormatter, visual_length
 from .statistics_manager import StatisticsManager
 
 
@@ -39,9 +40,11 @@ class Renderer:
             auto_exit_manager: Optional auto-exit manager for countdown display
         """
         self.term = terminal
+        self.screen = ScreenBuffer(terminal)
         self.statistics_manager = statistics_manager
         self.auto_exit_manager = auto_exit_manager
         self.last_clear = 0.0
+        self.render_requested = False
         self.last_render = 0.0
         self.last_timer_update = 0.0
 
@@ -77,30 +80,30 @@ class Renderer:
         # Handle small terminals
         if self.term.height < 10:
             # Simple header for small terminals
-            with self.term.location(0, 0):
-                print(
-                    ColorManager.get_ansi_color("BRIGHT_CYAN")
-                    + header
-                    + ColorManager.get_ansi_color("RESET")
-                )
-            with self.term.location(0, 1):
-                print(
-                    ColorManager.get_ansi_color("DIM")
-                    + subtitle
-                    + ColorManager.get_ansi_color("RESET")
-                )
+            self.screen.write_line(
+                0,
+                ColorManager.get_ansi_color("BRIGHT_CYAN")
+                + header
+                + ColorManager.get_ansi_color("RESET"),
+            )
+            self.screen.write_line(
+                1,
+                ColorManager.get_ansi_color("DIM")
+                + subtitle
+                + ColorManager.get_ansi_color("RESET"),
+            )
 
             # Auto-exit countdown for small terminals
             if self.auto_exit_manager and self.auto_exit_manager.is_countdown_active():
                 countdown_text = self.auto_exit_manager.get_countdown_display()
                 if countdown_text:
                     logging.debug(f"Small terminal countdown: {countdown_text}")
-                    with self.term.location(0, 2):
-                        print(
-                            ColorManager.get_ansi_color("YELLOW")
-                            + countdown_text
-                            + ColorManager.get_ansi_color("RESET")
-                        )
+                    self.screen.write_line(
+                        2,
+                        ColorManager.get_ansi_color("YELLOW")
+                        + countdown_text
+                        + ColorManager.get_ansi_color("RESET"),
+                    )
         else:
             # Full bordered header - use proper cursor positioning
             # Top border
@@ -111,8 +114,7 @@ class Renderer:
                 + "┐"
                 + ColorManager.get_ansi_color("RESET")
             )
-            with self.term.location(0, 0):
-                print(top_border)
+            self.screen.write_line(0, top_border)
 
             # Title line - manually center the content
             title_content = (
@@ -135,8 +137,7 @@ class Renderer:
                 + " │"
                 + ColorManager.get_ansi_color("RESET")
             )
-            with self.term.location(0, 1):
-                print(title_line)
+            self.screen.write_line(1, title_line)
 
             # Subtitle line - manually center the content
             subtitle_content = (
@@ -158,8 +159,7 @@ class Renderer:
                 + " │"
                 + ColorManager.get_ansi_color("RESET")
             )
-            with self.term.location(0, 2):
-                print(subtitle_line)
+            self.screen.write_line(2, subtitle_line)
 
             # Auto-exit countdown line (if enabled and active)
             if self.auto_exit_manager and self.auto_exit_manager.is_countdown_active():
@@ -185,8 +185,7 @@ class Renderer:
                         + " │"
                         + ColorManager.get_ansi_color("RESET")
                     )
-                    with self.term.location(0, 3):
-                        print(countdown_line)
+                    self.screen.write_line(3, countdown_line)
 
                     # Bottom border moved down one line
                     bottom_border = (
@@ -196,8 +195,7 @@ class Renderer:
                         + "┘"
                         + ColorManager.get_ansi_color("RESET")
                     )
-                    with self.term.location(0, 4):
-                        print(bottom_border)
+                    self.screen.write_line(4, bottom_border)
                 else:
                     # No countdown text, use normal bottom border
                     bottom_border = (
@@ -207,8 +205,7 @@ class Renderer:
                         + "┘"
                         + ColorManager.get_ansi_color("RESET")
                     )
-                    with self.term.location(0, 3):
-                        print(bottom_border)
+                    self.screen.write_line(3, bottom_border)
             else:
                 # No countdown, use normal bottom border
                 bottom_border = (
@@ -218,8 +215,7 @@ class Renderer:
                     + "┘"
                     + ColorManager.get_ansi_color("RESET")
                 )
-                with self.term.location(0, 3):
-                    print(bottom_border)
+                self.screen.write_line(3, bottom_border)
 
     def render_footer(
         self, host_sections: Dict[str, Any], ssh_results: Dict[str, Dict[str, Any]]
@@ -250,8 +246,7 @@ class Renderer:
             + "┐"
             + ColorManager.get_ansi_color("RESET")
         )
-        with self.term.location(0, footer_y):
-            print(top_border)
+        self.screen.write_line(footer_y, top_border)
 
         # Status line - manually center the content
         status_content = (
@@ -274,8 +269,7 @@ class Renderer:
             + " │"
             + ColorManager.get_ansi_color("RESET")
         )
-        with self.term.location(0, footer_y + 1):
-            print(status_line_formatted)
+        self.screen.write_line(footer_y + 1, status_line_formatted)
 
         # Progress line - manually center the content
         progress_content = (
@@ -297,8 +291,7 @@ class Renderer:
             + " │"
             + ColorManager.get_ansi_color("RESET")
         )
-        with self.term.location(0, footer_y + 2):
-            print(progress_line_formatted)
+        self.screen.write_line(footer_y + 2, progress_line_formatted)
 
         # Bottom border
         bottom_border = (
@@ -308,8 +301,7 @@ class Renderer:
             + "┘"
             + ColorManager.get_ansi_color("RESET")
         )
-        with self.term.location(0, footer_y + 3):
-            print(bottom_border)
+        self.screen.write_line(footer_y + 3, bottom_border)
 
     def render_completion_message(
         self,
@@ -364,12 +356,9 @@ class Renderer:
         top_border = "┌" + "─" * (self.term.width - 2) + "┐"
         bottom_border = "└" + "─" * (self.term.width - 2) + "┘"
 
-        with self.term.location(0, 5):
-            print(top_border)
-        with self.term.location(0, 6):
-            print(msg_line)
-        with self.term.location(0, 7):
-            print(bottom_border)
+        self.screen.write_line(5, top_border)
+        self.screen.write_line(6, msg_line)
+        self.screen.write_line(7, bottom_border)
 
     def render_host_sections(
         self,
@@ -396,12 +385,12 @@ class Renderer:
                 # Show if building or completed within timeout
                 is_focused = focused_host == host
                 if result["status"] == "BUILDING":
-                    section.render(self.term, is_focused)
+                    section.render(self.screen, is_focused)
                     visible_hosts += 1
                 elif result["status"] == "SUCCESS":
                     time_since_update = time.time() - section.last_update
                     if time_since_update < Config.HOST_VISIBILITY_TIMEOUT_SECONDS:
-                        section.render(self.term, is_focused)
+                        section.render(self.screen, is_focused)
                         visible_hosts += 1
                     else:
                         logging.debug(
@@ -410,7 +399,7 @@ class Renderer:
                 elif result["status"] == "FAILED":
                     time_since_update = time.time() - section.last_update
                     if time_since_update < Config.HOST_VISIBILITY_TIMEOUT_SECONDS:
-                        section.render(self.term, is_focused)
+                        section.render(self.screen, is_focused)
                         visible_hosts += 1
                     else:
                         logging.debug(
@@ -458,6 +447,10 @@ class Renderer:
         needs_full_render = self.last_clear == 0
         current_time = time.time()
 
+        # An explicit request (for example a key press) renders immediately
+        if self.render_requested:
+            return True
+
         # Only render if there are updates, timer updates, or it's the first render
         if not needs_full_render and not has_updates and not needs_timer_update:
             return False
@@ -474,15 +467,26 @@ class Renderer:
         return True
 
     def clear_screen(self) -> None:
-        """Clear the terminal screen."""
-        print(self.term.clear())
-        # No need to move cursor after clear() - it already positions at (0,0)
+        """Force the next frame to redraw the whole screen."""
+        self.screen.invalidate()
+
+    def invalidate(self) -> None:
+        """
+        Mark the on-screen contents as unknown.
+
+        Call this after anything else has drawn on the terminal (for example
+        the help overlay) so the next render repaints every row.
+        """
+        self.screen.invalidate()
+        self.render_requested = True
+
+    def request_render(self) -> None:
+        """Ask for a render on the next call regardless of timers."""
+        self.render_requested = True
 
     def flush_output(self) -> None:
-        """Flush output buffer."""
-        import sys
-
-        sys.stdout.flush()
+        """Write the changed rows of the current frame to the terminal."""
+        self.screen.flush()
 
     def update_timestamps(self, needs_timer_update: bool) -> None:
         """
@@ -495,6 +499,7 @@ class Renderer:
         if self.last_clear == 0:
             self.last_clear = current_time
         self.last_render = current_time
+        self.render_requested = False
         if needs_timer_update:
             self.last_timer_update = current_time
 
@@ -541,8 +546,9 @@ class Renderer:
             if not self.needs_render(has_updates, needs_timer_update):
                 return
 
-            # Always do a full render to prevent corruption
-            self.clear_screen()
+            # Compose the whole frame off-screen; flush_output() then writes
+            # only the rows that changed since the previous frame
+            self.screen.begin_frame()
 
             if menu_mode and menu_options:
                 # Menu mode: show the menu
@@ -590,6 +596,8 @@ class Renderer:
             # Fallback to simple output if blessed fails
             import traceback
 
+            # The fallback output overwrites the screen, so repaint next time
+            self.screen.invalidate()
             print(f"TUI Error: {e}")
             print("Full traceback:")
             print(traceback.format_exc())
@@ -623,6 +631,18 @@ class Renderer:
                     print(f"  {line}")
             print()
 
+    def _write_row(self, text: str = "") -> None:
+        """
+        Write text on the next row of the frame, clipped to the terminal width.
+
+        Clipping prevents long lines from wrapping, which would shift every
+        following row and corrupt the display.
+        """
+        width = self.screen.width
+        if width > 0 and visual_length(text) > width:
+            text = TextFormatter.truncate_text(text, width)
+        self.screen.write_next(text)
+
     def render_full_screen_host(
         self,
         host_name: str,
@@ -653,9 +673,6 @@ class Renderer:
         section = host_sections[host_name]
         result = ssh_results.get(host_name, {})
 
-        # Clear screen for full-screen mode
-        self.term.clear()
-
         # Render full-screen header
         header = f"=== FULL-SCREEN MODE: {host_name} ==="
         if result.get("status"):
@@ -663,18 +680,18 @@ class Renderer:
         if section.current_step:
             header += f" | Step: {section.current_step}"
 
-        print(self.term.bold(header))
-        print("=" * self.term.width)
-        print()
+        self._write_row(self.term.bold(header))
+        self._write_row("=" * self.term.width)
+        self._write_row()
 
         # Show host information
         if result:
             status = result.get("status", "UNKNOWN")
-            print(f"Host: {host_name}")
-            print(f"Status: {status}")
+            self._write_row(f"Host: {host_name}")
+            self._write_row(f"Status: {status}")
             if section.current_step:
-                print(f"Current Step: {section.current_step}")
-            print()
+                self._write_row(f"Current Step: {section.current_step}")
+            self._write_row()
 
         # Show output with scrolling support
         if result and "output" in result:
@@ -712,38 +729,40 @@ class Renderer:
 
                 # Show scroll indicator
                 if scroll_mode:
-                    print(
+                    self._write_row(
                         f"--- SCROLL MODE: Showing lines {start_line + 1}-{end_line} of {total_lines} ---"
                     )
                 elif total_lines > available_height:
-                    print(
+                    self._write_row(
                         f"--- Showing last {available_height} of {total_lines} lines ---"
                     )
 
                 # Display visible lines
                 visible_lines = output_lines[start_line:end_line]
                 for line in visible_lines:
-                    print(line.rstrip())
+                    self._write_row(line.rstrip())
 
                 # Show scroll position indicator
                 if total_lines > available_height:
                     if actual_scroll_offset > 0:
-                        print(
+                        self._write_row(
                             f"--- Scroll: {actual_scroll_offset} lines up from bottom ---"
                         )
                     else:
-                        print("--- At latest output ---")
+                        self._write_row("--- At latest output ---")
             else:
-                print("No output available")
+                self._write_row("No output available")
 
         # Show full-screen footer
-        print()
-        print("=" * self.term.width)
-        print("Press ESC or ENTER to exit full-screen mode")
+        self._write_row()
+        self._write_row("=" * self.term.width)
+        self._write_row("Press ESC or ENTER to exit full-screen mode")
         if scroll_mode:
-            print("Scroll: PAGE_UP/DOWN, HOME/END | Press q to quit | Press h for help")
+            self._write_row(
+                "Scroll: PAGE_UP/DOWN, HOME/END | Press q to quit | Press h for help"
+            )
         else:
-            print("Press q to quit | Press h for help")
+            self._write_row("Press q to quit | Press h for help")
 
     def render_menu(
         self,
@@ -757,30 +776,29 @@ class Renderer:
             menu_options: List of menu options
             menu_selection: Currently selected menu option index
         """
-        # Clear screen for menu mode
-        self.term.clear()
-
         # Render menu header
         header = "=== BUILD TUI MENU ==="
-        print(self.term.bold(header))
-        print("=" * self.term.width)
-        print()
+        self._write_row(self.term.bold(header))
+        self._write_row("=" * self.term.width)
+        self._write_row()
 
         # Render menu options
         for i, option in enumerate(menu_options):
             if option["type"] == "separator":
                 # Render separator line
-                print(f"  {option['text']}")
+                self._write_row(f"  {option['text']}")
             else:
                 # Render selectable option
                 if i == menu_selection:
                     # Highlight selected option
-                    print(f"  > {option['text']} <")
+                    self._write_row(f"  > {option['text']} <")
                 else:
-                    print(f"    {option['text']}")
+                    self._write_row(f"    {option['text']}")
 
         # Render menu footer
-        print()
-        print("=" * self.term.width)
-        print("Navigation: UP/DOWN arrows | Selection: ENTER | Exit: ESC or TAB")
-        print("Press q to quit | Press h for help")
+        self._write_row()
+        self._write_row("=" * self.term.width)
+        self._write_row(
+            "Navigation: UP/DOWN arrows | Selection: ENTER | Exit: ESC or TAB"
+        )
+        self._write_row("Press q to quit | Press h for help")
