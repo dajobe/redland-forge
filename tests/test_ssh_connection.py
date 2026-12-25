@@ -166,6 +166,33 @@ class TestSSHConnection(unittest.TestCase):
         self.assertIn("SSH protocol error", str(context.exception))
 
     @patch("redland_forge.ssh_connection.paramiko.SSHClient")
+    def test_connect_ssh_exception_shows_reason(self, mock_ssh_client_class):
+        """Test that the underlying SSH error is shown, without control characters."""
+        prefix = "SSH connection failed for test.example.com: SSH protocol error"
+        cases = [
+            (
+                paramiko.ssh_exception.IncompatiblePeer(
+                    "Incompatible ssh peer (no acceptable kex algorithm)"
+                ),
+                f"{prefix}: Incompatible ssh peer (no acceptable kex algorithm)",
+            ),
+            (
+                paramiko.SSHException("bad \x1b[2J\nbanner"),
+                f"{prefix}: bad ?[2J?banner",
+            ),
+            (paramiko.SSHException(), prefix),
+        ]
+        for error, expected in cases:
+            with self.subTest(expected=expected):
+                mock_ssh_client_class.return_value.connect.side_effect = error
+
+                with self.assertRaises(SSHConnectionError) as context:
+                    self.connection.connect()
+
+                self.assertEqual(str(context.exception), expected)
+                self.assertIs(context.exception.original_error, error)
+
+    @patch("redland_forge.ssh_connection.paramiko.SSHClient")
     def test_connect_timeout(self, mock_ssh_client_class):
         """Test connection timeout."""
         mock_client = Mock()

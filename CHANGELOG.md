@@ -15,6 +15,8 @@ Versioning](https://semver.org/spec/v2.0.0.html).
   SHA-1 RSA signatures, so hosts that offer nothing newer can no longer be used.
 - Updated minimum Python requirement from 3.9 to 3.9.2, because cryptography
   does not support 3.9.0 and 3.9.1.
+- SSH protocol errors now include the underlying reason, such as "no acceptable
+  kex algorithm", instead of only "SSH protocol error".
 
 ### Fixed
 

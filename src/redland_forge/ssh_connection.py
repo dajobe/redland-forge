@@ -144,7 +144,13 @@ class SSHConnection:
             raise SSHConnectionError(self.hostname, "Authentication failed", e)
         except paramiko.SSHException as e:
             logging.error(f"SSH error for {self.hostname}: {e}")
-            raise SSHConnectionError(self.hostname, "SSH protocol error", e)
+            # The reason can quote text sent by the server, so replace control
+            # characters before it reaches the terminal.
+            reason = "".join(c if c.isprintable() else "?" for c in str(e))
+            message = "SSH protocol error"
+            if reason:
+                message += f": {reason}"
+            raise SSHConnectionError(self.hostname, message, e)
         except socket.timeout as e:
             logging.error(f"Connection timeout for {self.hostname}: {e}")
             raise SSHConnectionError(self.hostname, "Connection timeout", e)
