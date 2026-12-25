@@ -133,7 +133,9 @@ requirement is driven by the following technical considerations:
 
 #### **Dependency Compatibility**
 
-- **paramiko>=3.3.1**: SSH/SFTP client library (Python 3.6+ compatible)
+- **paramiko>=5.1.0**: SSH/SFTP client library (requires Python 3.9+)
+- **cryptography>=48.0.0**: Used by paramiko; first version whose OpenSSL-based
+  wheels provide ML-KEM for post-quantum key exchange
 - **blessed>=1.20.0**: Terminal UI library (Python 3.6+ compatible)
 - **tomli**: TOML parsing fallback for Python < 3.11 (Python 3.6+ compatible)
 

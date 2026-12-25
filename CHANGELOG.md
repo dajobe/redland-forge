@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic
 Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Updated the minimum paramiko version from 3.3.1 to 5.1.0 and added a minimum
+  cryptography version of 48.0.0. paramiko 5 removed SHA-1 key exchange and
+  SHA-1 RSA signatures, so hosts that offer nothing newer can no longer be used.
+- Updated minimum Python requirement from 3.9 to 3.9.2, because cryptography
+  does not support 3.9.0 and 3.9.1.
+
+### Fixed
+
+- Connecting to hosts whose SSH server accepts only post-quantum key exchange
+  now works when the server offers `mlkem768x25519-sha256`. Servers that offer
+  only `sntrup761x25519-sha512`, such as OpenSSH 9.6 restricted to post-quantum
+  methods, still cannot be used because paramiko does not support it.
+
 ## [1.0.6] - 2026-10-19
 
 ### Added

@@ -171,7 +171,7 @@ uv run redland-forge --help
 
 - **Python 3.6+** with modern features (type hints, f-strings, dataclasses)
 - **blessed>=1.20.0** for terminal UI and cross-platform input handling
-- **paramiko>=3.3.1** for SSH/SFTP connections
+- **paramiko>=5.1.0** for SSH/SFTP connections
 - **pytest** for testing with 408+ unit tests covering all major components
 
 ## Configuration
@@ -235,7 +235,9 @@ All settings are centralized in `config.py` including:
 ### Core Dependencies
 
 - `blessed>=1.20.0` - Terminal UI library
-- `paramiko>=3.3.1` - SSH/SFTP client
+- `paramiko>=5.1.0` - SSH/SFTP client
+- `cryptography>=48.0.0` - ML-KEM support for paramiko's post-quantum key
+  exchange
 
 ### Development Dependencies
 

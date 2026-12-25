@@ -2,7 +2,8 @@
 
 ## Overview
 
-This document describes the testing strategy, infrastructure, and practices used in the Redland Forge project.
+This document describes the testing strategy, infrastructure, and practices used
+in the Redland Forge project.
 
 ## Unit Test Coverage
 
@@ -47,9 +48,11 @@ This document describes the testing strategy, infrastructure, and practices used
 
 #### **Python Ecosystem**
 
-- **Python 3.8+**: Core language with modern features (type hints, f-strings, dataclasses)
+- **Python 3.8+**: Core language with modern features (type hints, f-strings,
+  dataclasses)
 - **Minimum Python 3.8** required for blessed>=1.20.0 compatibility
-- **Blessed**: Terminal user interface library for cross-platform terminal handling
+- **Blessed**: Terminal user interface library for cross-platform terminal
+  handling
 - **Paramiko**: SSH/SFTP client library for secure remote connections
 - **JSON**: Built-in module for configuration and cache serialization
 
@@ -73,7 +76,8 @@ This document describes the testing strategy, infrastructure, and practices used
 ```python
 # Terminal UI and Input Handling
 blessed>=1.20.0          # Terminal interface and input handling
-paramiko>=3.3.1          # SSH/SFTP client for remote connections
+paramiko>=5.1.0          # SSH/SFTP client for remote connections
+cryptography>=48.0.0     # Post-quantum (ML-KEM) key exchange for paramiko
 
 # Standard Library Dependencies (built-in)
 json                     # Configuration and cache serialization
@@ -91,18 +95,18 @@ dataclasses              # Data structure definitions
 
 #### **Module Architecture**
 
-| Module | Purpose | Key Dependencies |
-|--------|---------|------------------|
-| `redland-forge.py` | Entry point | `argparse`, `logging`, `sys` |
-| `app.py` | Main application | `blessed`, `threading`, `time` |
-| `parallel_ssh_manager.py` | SSH coordination | `paramiko`, `threading` |
-| `ssh_connection.py` | SSH operations | `paramiko` |
-| `layout_manager.py` | UI layout | `blessed` |
-| `renderer.py` | UI rendering | `blessed`, `os` |
-| `host_section.py` | Host display | `blessed`, `time` |
-| `input_handler.py` | Input processing | `blessed` |
-| `config.py` | Configuration | `json`, `os` |
-| `color_manager.py` | Color schemes | Built-in string formatting |
+| Module                    | Purpose          | Key Dependencies               |
+|:--------------------------|:-----------------|:-------------------------------|
+| `redland-forge.py`        | Entry point      | `argparse`, `logging`, `sys`   |
+| `app.py`                  | Main application | `blessed`, `threading`, `time` |
+| `parallel_ssh_manager.py` | SSH coordination | `paramiko`, `threading`        |
+| `ssh_connection.py`       | SSH operations   | `paramiko`                     |
+| `layout_manager.py`       | UI layout        | `blessed`                      |
+| `renderer.py`             | UI rendering     | `blessed`, `os`                |
+| `host_section.py`         | Host display     | `blessed`, `time`              |
+| `input_handler.py`        | Input processing | `blessed`                      |
+| `config.py`               | Configuration    | `json`, `os`                   |
+| `color_manager.py`        | Color schemes    | Built-in string formatting     |
 
 ## Testing Strategy
 
@@ -119,7 +123,8 @@ dataclasses              # Data structure definitions
 
 - **unittest**: Python's standard testing framework
 - **Mock Objects**: `unittest.mock` for dependency isolation
-- **Test Discovery**: Automatic test discovery with `python -m unittest discover`
+- **Test Discovery**: Automatic test discovery with `python -m unittest
+  discover`
 - **Test Organization**: Test files mirror source structure (`test_*.py`)
 
 ### Test Utilities
