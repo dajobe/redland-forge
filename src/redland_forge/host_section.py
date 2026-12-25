@@ -7,14 +7,15 @@ A module for managing and rendering individual host sections in the TUI.
 
 import logging
 import time
-from typing import List, Dict, Any, Optional, Callable
+from collections.abc import Callable
+from typing import Any
 
-from .screen_buffer import ScreenBuffer
-from .output_buffer import OutputBuffer
-from .text_formatter import TextFormatter, visual_length, format_duration
-from .config import Config
 from .build_step_detector import detect_build_step, detect_step_completion
-from .color_manager import ColorManager, Colors
+from .color_manager import ColorManager
+from .config import Config
+from .output_buffer import OutputBuffer
+from .screen_buffer import ScreenBuffer
+from .text_formatter import TextFormatter, format_duration, visual_length
 
 
 class BorderRenderer:
@@ -25,7 +26,7 @@ class BorderRenderer:
         screen: ScreenBuffer,
         y: int,
         width: int,
-        border_color: Optional[str] = None,
+        border_color: str | None = None,
         is_focused: bool = False,
     ) -> None:
         """Draw a top border line."""
@@ -52,7 +53,7 @@ class BorderRenderer:
         screen: ScreenBuffer,
         y: int,
         width: int,
-        border_color: Optional[str] = None,
+        border_color: str | None = None,
         is_focused: bool = False,
     ) -> None:
         """Draw a bottom border line."""
@@ -79,7 +80,7 @@ class BorderRenderer:
         screen: ScreenBuffer,
         y: int,
         width: int,
-        border_color: Optional[str] = None,
+        border_color: str | None = None,
         is_focused: bool = False,
     ) -> None:
         """Draw a middle border line."""
@@ -107,7 +108,7 @@ class BorderRenderer:
         y: int,
         content: str,
         width: int,
-        border_color: Optional[str] = None,
+        border_color: str | None = None,
     ) -> None:
         """Draw a content line with borders."""
         if border_color is None:
@@ -121,7 +122,7 @@ class BorderRenderer:
 
     @staticmethod
     def draw_empty_line(
-        screen: ScreenBuffer, y: int, width: int, border_color: Optional[str] = None
+        screen: ScreenBuffer, y: int, width: int, border_color: str | None = None
     ) -> None:
         """Draw an empty line with borders."""
         if border_color is None:
@@ -146,7 +147,7 @@ class HostSection:
         hostname: str,
         start_y: int,
         height: int,
-        step_change_callback: Optional[Callable] = None,
+        step_change_callback: Callable | None = None,
     ) -> None:
         """
         Initialize a host section.
@@ -167,16 +168,17 @@ class HostSection:
             0  # Track total lines processed (not just displayed)
         )
         self.step_trigger_line = ""  # Store the line that triggered the current step
-        self.start_time: Optional[float] = None
+        self.start_time: float | None = None
         self.current_step = ""
         self.duration = 0.0
         self.last_update = time.time()
-        self.completion_time: Optional[float] = None  # Added for 10-second timeout
+        self.completion_time: float | None = None  # Added for 10-second timeout
         self.step_change_callback = step_change_callback
         logging.debug(
-            f"HostSection created for {self.hostname} with step_change_callback: {step_change_callback is not None}"
+            f"HostSection created for {self.hostname} with step_change_callback:"
+            f" {step_change_callback is not None}"
         )
-        self.progress_info: Dict[str, Any] = (
+        self.progress_info: dict[str, Any] = (
             {}
         )  # Store progress information from progress display manager
 
@@ -233,12 +235,15 @@ class HostSection:
         """
         # Debug: log the current state before step detection
         logging.debug(
-            f"Step detection for {self.hostname}: line='{line.strip()}', current_step='{self.current_step}', callback_exists={self.step_change_callback is not None}"
+            f"Step detection for {self.hostname}: line='{line.strip()}',"
+            f" current_step='{self.current_step}',"
+            f" callback_exists={self.step_change_callback is not None}"
         )
 
         new_step = detect_build_step(line, self.current_step)
         logging.debug(
-            f"detect_build_step returned: '{new_step}' for {self.hostname} (current: '{self.current_step}')"
+            f"detect_build_step returned: '{new_step}' for {self.hostname} (current:"
+            f" '{self.current_step}')"
         )
 
         if new_step:
@@ -246,18 +251,21 @@ class HostSection:
             self.current_step = new_step
             self.step_trigger_line = line  # Store the line that triggered this step
             logging.debug(
-                f"Step updated to '{new_step}' for {self.hostname} from line: '{line.strip()}' (was: '{old_step}')"
+                f"Step updated to '{new_step}' for {self.hostname} from line:"
+                f" '{line.strip()}' (was: '{old_step}')"
             )
             # Add additional debug info for step changes
             logging.info(
-                f"STEP CHANGE: {self.hostname} '{old_step}' -> '{new_step}' from '{line.strip()}'"
+                f"STEP CHANGE: {self.hostname} '{old_step}' -> '{new_step}' from"
+                f" '{line.strip()}'"
             )
 
             # Call step change callback if provided
             if self.step_change_callback:
                 try:
                     logging.debug(
-                        f"Calling step change callback for {self.hostname}: {old_step} -> {new_step}"
+                        f"Calling step change callback for {self.hostname}: {old_step}"
+                        f" -> {new_step}"
                     )
                     self.step_change_callback(self.hostname, new_step)
                     logging.debug(f"Step change callback completed for {self.hostname}")
@@ -271,11 +279,13 @@ class HostSection:
             # Check if the current step has completed
             if detect_step_completion(line, self.current_step):
                 logging.debug(
-                    f"Step '{self.current_step}' completed for {self.hostname} from line: '{line.strip()}'"
+                    f"Step '{self.current_step}' completed for {self.hostname} from"
+                    f" line: '{line.strip()}'"
                 )
                 # Add additional debug info for step completions
                 logging.info(
-                    f"STEP COMPLETION: {self.hostname} '{self.current_step}' completed from '{line.strip()}'"
+                    f"STEP COMPLETION: {self.hostname} '{self.current_step}' completed"
+                    f" from '{line.strip()}'"
                 )
 
                 # Automatically advance to the next step
@@ -284,34 +294,41 @@ class HostSection:
                     old_step = self.current_step
                     self.current_step = next_step
                     logging.debug(
-                        f"Auto-advanced step from '{old_step}' to '{next_step}' for {self.hostname}"
+                        f"Auto-advanced step from '{old_step}' to '{next_step}' for"
+                        f" {self.hostname}"
                     )
                     logging.info(
-                        f"STEP AUTO-ADVANCE: {self.hostname} '{old_step}' -> '{next_step}' after completion"
+                        f"STEP AUTO-ADVANCE: {self.hostname} '{old_step}' ->"
+                        f" '{next_step}' after completion"
                     )
 
                     # Call step change callback if provided
                     if self.step_change_callback:
                         try:
                             logging.debug(
-                                f"Calling step change callback (auto-advance) for {self.hostname}: {old_step} -> {next_step}"
+                                "Calling step change callback (auto-advance) for"
+                                f" {self.hostname}: {old_step} -> {next_step}"
                             )
                             self.step_change_callback(self.hostname, next_step)
                             logging.debug(
-                                f"Step change callback (auto-advance) completed for {self.hostname}"
+                                "Step change callback (auto-advance) completed for"
+                                f" {self.hostname}"
                             )
                         except Exception as e:
                             logging.warning(
-                                f"Error in step change callback (auto-advance) for {self.hostname}: {e}"
+                                "Error in step change callback (auto-advance) for"
+                                f" {self.hostname}: {e}"
                             )
                     else:
                         logging.debug(
-                            f"No step change callback available for {self.hostname} (auto-advance)"
+                            f"No step change callback available for {self.hostname}"
+                            " (auto-advance)"
                         )
             # Debug: log when we don't detect a step change
             elif "completed" in line or "succeeded" in line or "Total time" in line:
                 logging.debug(
-                    f"No step change detected for {self.hostname} from line: '{line.strip()}' (current step: {self.current_step})"
+                    f"No step change detected for {self.hostname} from line:"
+                    f" '{line.strip()}' (current step: {self.current_step})"
                 )
 
     def get_status_color(self) -> str:
@@ -536,8 +553,8 @@ class HostSection:
         )
 
     def _prepare_display_lines(
-        self, recent_lines: List[str], max_lines: int
-    ) -> List[str]:
+        self, recent_lines: list[str], max_lines: int
+    ) -> list[str]:
         """
         Prepare lines for display, including step trigger line if needed.
 
@@ -562,13 +579,15 @@ class HostSection:
             # Add recent lines, but leave room for the step trigger line
             display_lines.extend(recent_lines[-(max_lines - 1) :])
             logging.debug(
-                f"Showing step trigger line for {self.hostname}: '{self.step_trigger_line}' with step '{self.current_step}'"
+                f"Showing step trigger line for {self.hostname}:"
+                f" '{self.step_trigger_line}' with step '{self.current_step}'"
             )
         else:
             display_lines = recent_lines
             if self.step_trigger_line:
                 logging.debug(
-                    f"Step trigger line already in recent lines for {self.hostname}: '{self.step_trigger_line}'"
+                    f"Step trigger line already in recent lines for {self.hostname}:"
+                    f" '{self.step_trigger_line}'"
                 )
             else:
                 logging.debug(f"No step trigger line for {self.hostname}")
@@ -641,7 +660,7 @@ class HostSection:
         """
         return self.status in ["SUCCESS", "FAILED"]
 
-    def get_completion_time(self) -> Optional[float]:
+    def get_completion_time(self) -> float | None:
         """
         Get the completion time.
 
@@ -677,6 +696,7 @@ class HostSection:
     def log_current_state(self) -> None:
         """Log the current state for debugging."""
         logging.info(
-            f"STATE: {self.hostname} status='{self.status}' step='{self.current_step}' "
-            f"trigger_line='{self.step_trigger_line}' lines={self.total_lines_processed}"
+            f"STATE: {self.hostname} status='{self.status}' step='{self.current_step}'"
+            f" trigger_line='{self.step_trigger_line}'"
+            f" lines={self.total_lines_processed}"
         )

@@ -6,8 +6,9 @@ A module for handling keyboard input and help display in the TUI.
 """
 
 import logging
-from typing import Callable, Optional, Any
+from collections.abc import Callable
 from enum import Enum
+from typing import Any
 
 from blessed import Terminal
 
@@ -43,15 +44,15 @@ class InputHandler:
         on_navigate_up: Callable[[], None],
         on_navigate_down: Callable[[], None],
         on_show_help: Callable[[], None],
-        on_navigate_left: Optional[Callable[[], None]] = None,
-        on_navigate_right: Optional[Callable[[], None]] = None,
-        on_toggle_fullscreen: Optional[Callable[[], None]] = None,
-        on_escape: Optional[Callable[[], None]] = None,
-        on_toggle_menu: Optional[Callable[[], None]] = None,
-        on_page_up: Optional[Callable[[], None]] = None,
-        on_page_down: Optional[Callable[[], None]] = None,
-        on_home: Optional[Callable[[], None]] = None,
-        on_end: Optional[Callable[[], None]] = None,
+        on_navigate_left: Callable[[], None] | None = None,
+        on_navigate_right: Callable[[], None] | None = None,
+        on_toggle_fullscreen: Callable[[], None] | None = None,
+        on_escape: Callable[[], None] | None = None,
+        on_toggle_menu: Callable[[], None] | None = None,
+        on_page_up: Callable[[], None] | None = None,
+        on_page_down: Callable[[], None] | None = None,
+        on_home: Callable[[], None] | None = None,
+        on_end: Callable[[], None] | None = None,
         timeout: float = 0.1,
     ) -> None:
         """
@@ -100,16 +101,16 @@ class InputHandler:
         on_navigate_up: Callable[[], None],
         on_navigate_down: Callable[[], None],
         on_show_help: Callable[[], None],
-        on_navigate_left: Optional[Callable[[], None]] = None,
-        on_navigate_right: Optional[Callable[[], None]] = None,
-        on_toggle_fullscreen: Optional[Callable[[], None]] = None,
-        on_escape: Optional[Callable[[], None]] = None,
-        on_toggle_menu: Optional[Callable[[], None]] = None,
-        on_menu_select: Optional[Callable[[], None]] = None,
-        on_page_up: Optional[Callable[[], None]] = None,
-        on_page_down: Optional[Callable[[], None]] = None,
-        on_home: Optional[Callable[[], None]] = None,
-        on_end: Optional[Callable[[], None]] = None,
+        on_navigate_left: Callable[[], None] | None = None,
+        on_navigate_right: Callable[[], None] | None = None,
+        on_toggle_fullscreen: Callable[[], None] | None = None,
+        on_escape: Callable[[], None] | None = None,
+        on_toggle_menu: Callable[[], None] | None = None,
+        on_menu_select: Callable[[], None] | None = None,
+        on_page_up: Callable[[], None] | None = None,
+        on_page_down: Callable[[], None] | None = None,
+        on_home: Callable[[], None] | None = None,
+        on_end: Callable[[], None] | None = None,
     ) -> None:
         """
         Handle a specific key press based on the current navigation mode.
@@ -284,11 +285,11 @@ class InputHandler:
         key: Any,
         on_navigate_up: Callable[[], None],
         on_navigate_down: Callable[[], None],
-        on_navigate_left: Optional[Callable[[], None]],
-        on_navigate_right: Optional[Callable[[], None]],
-        on_toggle_fullscreen: Optional[Callable[[], None]],
-        on_toggle_menu: Optional[Callable[[], None]],
-        on_escape: Optional[Callable[[], None]],
+        on_navigate_left: Callable[[], None] | None,
+        on_navigate_right: Callable[[], None] | None,
+        on_toggle_fullscreen: Callable[[], None] | None,
+        on_toggle_menu: Callable[[], None] | None,
+        on_escape: Callable[[], None] | None,
     ) -> None:
         """Handle key presses in host navigation mode."""
         if key.code == self.term.KEY_UP:
@@ -313,11 +314,11 @@ class InputHandler:
         key: Any,
         on_navigate_up: Callable[[], None],
         on_navigate_down: Callable[[], None],
-        on_page_up: Optional[Callable[[], None]],
-        on_page_down: Optional[Callable[[], None]],
-        on_home: Optional[Callable[[], None]],
-        on_end: Optional[Callable[[], None]],
-        on_escape: Optional[Callable[[], None]],
+        on_page_up: Callable[[], None] | None,
+        on_page_down: Callable[[], None] | None,
+        on_home: Callable[[], None] | None,
+        on_end: Callable[[], None] | None,
+        on_escape: Callable[[], None] | None,
     ) -> None:
         """Handle key presses in log scrolling mode."""
         if key.code == self.term.KEY_UP:
@@ -352,12 +353,12 @@ class InputHandler:
         key: Any,
         on_navigate_up: Callable[[], None],
         on_navigate_down: Callable[[], None],
-        on_page_up: Optional[Callable[[], None]],
-        on_page_down: Optional[Callable[[], None]],
-        on_home: Optional[Callable[[], None]],
-        on_end: Optional[Callable[[], None]],
-        on_escape: Optional[Callable[[], None]],
-        on_toggle_fullscreen: Optional[Callable[[], None]],
+        on_page_up: Callable[[], None] | None,
+        on_page_down: Callable[[], None] | None,
+        on_home: Callable[[], None] | None,
+        on_end: Callable[[], None] | None,
+        on_escape: Callable[[], None] | None,
+        on_toggle_fullscreen: Callable[[], None] | None,
     ) -> None:
         """Handle key presses in full-screen mode."""
         if key.code == self.term.KEY_UP:
@@ -399,9 +400,9 @@ class InputHandler:
         key: Any,
         on_navigate_up: Callable[[], None],
         on_navigate_down: Callable[[], None],
-        on_toggle_menu: Optional[Callable[[], None]],
-        on_escape: Optional[Callable[[], None]],
-        on_menu_select: Optional[Callable[[], None]],
+        on_toggle_menu: Callable[[], None] | None,
+        on_escape: Callable[[], None] | None,
+        on_menu_select: Callable[[], None] | None,
     ) -> None:
         """Handle key presses in menu mode."""
         if key.code == self.term.KEY_UP:

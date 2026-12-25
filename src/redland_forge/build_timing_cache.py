@@ -6,11 +6,12 @@ to enable progress estimates for ongoing builds.
 """
 
 import json
+import logging
 import os
 import time
-import logging
-from typing import Dict, Optional, Any
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
+from typing import Any
+
 from .config import Config
 
 
@@ -31,7 +32,7 @@ class BuildTimingCache:
 
     def __init__(
         self,
-        cache_file_path: Optional[str] = None,
+        cache_file_path: str | None = None,
         retention_days: int = 30,
         keep_builds: int = 5,
     ) -> None:
@@ -145,7 +146,7 @@ class BuildTimingCache:
             logging.info(f"Migrated {len(migrated)} cache keys: {migrated}")
             self._save_cache()
 
-    def _load_cache(self) -> Dict[str, Any]:
+    def _load_cache(self) -> dict[str, Any]:
         """
         Load cache from file, create if doesn't exist.
 
@@ -154,8 +155,8 @@ class BuildTimingCache:
         """
         try:
             if os.path.exists(self.cache_file_path):
-                with open(self.cache_file_path, "r") as f:
-                    data: Dict[str, Any] = json.load(f)
+                with open(self.cache_file_path) as f:
+                    data: dict[str, Any] = json.load(f)
                     # Validate version and structure
                     if data.get("version") == "1.0":
                         # Update cache settings to current values
@@ -166,8 +167,8 @@ class BuildTimingCache:
                         )
                         return data
                     else:
-                        logging.warning(f"Cache version mismatch, creating new cache")
-        except (json.JSONDecodeError, IOError) as e:
+                        logging.warning("Cache version mismatch, creating new cache")
+        except (OSError, json.JSONDecodeError) as e:
             logging.warning(f"Failed to load cache: {e}")
 
         # Return default structure
@@ -187,7 +188,7 @@ class BuildTimingCache:
             with open(self.cache_file_path, "w") as f:
                 json.dump(self.cache_data, f, indent=2)
             logging.debug(f"Cache saved to {self.cache_file_path}")
-        except IOError as e:
+        except OSError as e:
             logging.error(f"Failed to save cache: {e}")
 
     def _cleanup_old_data(self) -> None:
@@ -210,14 +211,16 @@ class BuildTimingCache:
                     del self.cache_data["hosts"][host_name]
                     removed_hosts.append(host_name)
                     logging.debug(
-                        f"Removed demo host {host_name} (last updated: {host_data['last_updated']}, demo cutoff: {demo_cutoff})"
+                        f"Removed demo host {host_name} (last updated:"
+                        f" {host_data['last_updated']}, demo cutoff: {demo_cutoff})"
                     )
             # Regular hosts use normal retention
             elif host_data["last_updated"] < cutoff_time:
                 del self.cache_data["hosts"][host_name]
                 removed_hosts.append(host_name)
                 logging.debug(
-                    f"Removed host {host_name} (last updated: {host_data['last_updated']}, cutoff: {cutoff_time})"
+                    f"Removed host {host_name} (last updated:"
+                    f" {host_data['last_updated']}, cutoff: {cutoff_time})"
                 )
 
         if removed_hosts:
@@ -329,7 +332,7 @@ class BuildTimingCache:
 
     def get_progress_estimate(
         self, host_name: str, current_step: str, elapsed_time: float
-    ) -> Optional[str]:
+    ) -> str | None:
         """
         Get progress estimate for ongoing build.
 
@@ -387,7 +390,7 @@ class BuildTimingCache:
 
         return None
 
-    def get_host_statistics(self, host_name: str) -> Optional[Dict[str, Any]]:
+    def get_host_statistics(self, host_name: str) -> dict[str, Any] | None:
         """
         Get timing statistics for a specific host.
 
@@ -454,7 +457,7 @@ class BuildTimingCache:
         else:
             logging.debug("No demo hosts found to clear")
 
-    def get_cache_info(self) -> Dict[str, Any]:
+    def get_cache_info(self) -> dict[str, Any]:
         """
         Get information about the cache.
 

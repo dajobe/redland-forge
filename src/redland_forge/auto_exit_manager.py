@@ -8,7 +8,7 @@ Manages automatic exit after build completion with configurable delay.
 import logging
 import threading
 import time
-from typing import Optional, Callable
+from collections.abc import Callable
 
 
 class AutoExitManager:
@@ -24,13 +24,14 @@ class AutoExitManager:
         """
         self.exit_delay_seconds = exit_delay_seconds
         self.enabled = enabled
-        self.last_build_completion_time: Optional[float] = None
-        self.exit_timer: Optional[threading.Timer] = None
+        self.last_build_completion_time: float | None = None
+        self.exit_timer: threading.Timer | None = None
         self.is_exiting = False
-        self.exit_callback: Optional[Callable[[], None]] = None
+        self.exit_callback: Callable[[], None] | None = None
 
         logging.debug(
-            f"AutoExitManager initialized with {exit_delay_seconds}s delay, enabled={enabled}"
+            f"AutoExitManager initialized with {exit_delay_seconds}s delay,"
+            f" enabled={enabled}"
         )
 
     def set_exit_callback(self, callback: Callable[[], None]) -> None:
@@ -96,7 +97,7 @@ class AutoExitManager:
             self.exit_timer = None
             logging.debug("Auto-exit cancelled")
 
-    def get_remaining_time(self) -> Optional[int]:
+    def get_remaining_time(self) -> int | None:
         """
         Get remaining time until auto-exit in seconds.
 
@@ -110,7 +111,7 @@ class AutoExitManager:
         remaining = self.exit_delay_seconds - elapsed
         return max(0, int(remaining))
 
-    def get_countdown_display(self) -> Optional[str]:
+    def get_countdown_display(self) -> str | None:
         """
         Get a formatted countdown string for display.
 

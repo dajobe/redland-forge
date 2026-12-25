@@ -10,30 +10,30 @@ import getpass
 import logging
 import os
 import re
-import sys
 import time
 import traceback
-from typing import Dict, List, Optional, Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from blessed import Terminal
 
-from .config import Config
-from .statistics_manager import StatisticsManager
-from .layout_manager import LayoutManager
-from .renderer import Renderer
-from .input_handler import InputHandler, NavigationMode
-from .host_visibility_manager import HostVisibilityManager
-from .parallel_ssh_manager import ParallelSSHManager
-from .color_manager import ColorManager, set_color_mode, supports_color, colorize
-from .exception_handler import ExceptionHandler, ExceptionSeverity
 from .auto_exit_manager import AutoExitManager
-from .build_summary_collector import BuildSummaryCollector
 from .build_step_detector import detect_failed_step
+from .build_summary_collector import BuildSummaryCollector
+from .color_manager import set_color_mode
+from .config import Config
+from .exception_handler import ExceptionHandler, ExceptionSeverity
+from .host_visibility_manager import HostVisibilityManager
+from .input_handler import InputHandler, NavigationMode
+from .layout_manager import LayoutManager
+from .parallel_ssh_manager import ParallelSSHManager
 from .progress_display_manager import ProgressDisplayManager
+from .renderer import Renderer
+from .statistics_manager import StatisticsManager
 from .version import get_version
 
 
-def get_build_agent_script_path() -> Optional[str]:
+def get_build_agent_script_path() -> str | None:
     """Get the path to the build-agent.py script.
 
     Returns the path to build-agent.py whether in development or installed package.
@@ -61,18 +61,18 @@ class BuildTUI:
 
     def __init__(
         self,
-        hosts: List[str],
+        hosts: list[str],
         tarball: str,
-        max_concurrent: Optional[int] = None,
-        auto_exit_delay: Optional[int] = None,
-        auto_exit_enabled: Optional[bool] = None,
-        cache_file: Optional[str] = None,
-        cache_retention: Optional[int] = None,
-        cache_keep_builds: Optional[int] = None,
-        cache_enabled: Optional[bool] = None,
-        progress_enabled: Optional[bool] = None,
-        bindings_languages: Optional[List[str]] = None,
-        failure_lines: Optional[int] = None,
+        max_concurrent: int | None = None,
+        auto_exit_delay: int | None = None,
+        auto_exit_enabled: bool | None = None,
+        cache_file: str | None = None,
+        cache_retention: int | None = None,
+        cache_keep_builds: int | None = None,
+        cache_enabled: bool | None = None,
+        progress_enabled: bool | None = None,
+        bindings_languages: list[str] | None = None,
+        failure_lines: int | None = None,
     ):
         try:
             logging.debug("Initializing BuildTUI")
@@ -85,13 +85,13 @@ class BuildTUI:
 
             # Initialize full-screen state
             self.full_screen_mode = False
-            self.full_screen_host: Optional[str] = None
+            self.full_screen_host: str | None = None
             logging.debug("Full-screen state initialized")
 
             # Initialize menu state
             self.menu_mode = False
             self.menu_selection = 0
-            self.menu_options: List[Dict[str, Any]] = []
+            self.menu_options: list[dict[str, Any]] = []
             logging.debug("Menu state initialized")
 
             # Initialize log scrolling state
@@ -104,7 +104,7 @@ class BuildTUI:
             if not os.path.exists(tarball):
                 raise FileNotFoundError(
                     f"Tarball file not found: {tarball}\n"
-                    f"Please check the file path and ensure the file exists."
+                    "Please check the file path and ensure the file exists."
                 )
             logging.debug(f"Tarball file validated: {tarball}")
 
@@ -135,7 +135,8 @@ class BuildTUI:
             script_path = get_build_agent_script_path()
             if script_path is None:
                 raise FileNotFoundError(
-                    f"Build script not found. Could not locate build-agent.py in package."
+                    "Build script not found. Could not locate build-agent.py in"
+                    " package."
                 )
             logging.debug(f"Resolved build script path: {script_path}")
 
@@ -143,7 +144,7 @@ class BuildTUI:
             if not os.path.isfile(script_path):
                 raise FileNotFoundError(
                     f"Build script not found: {script_path}\n"
-                    f"Expected 'build-agent.py' to exist in the package."
+                    "Expected 'build-agent.py' to exist in the package."
                 )
             self.ssh_manager.set_build_script_path(script_path)
 
@@ -214,7 +215,9 @@ class BuildTUI:
                         keep_builds=cache_keep_builds_count,
                     )
                     logging.debug(
-                        f"Timing cache initialized: {cache_file_path}, retention: {cache_retention_days} days, keep builds: {cache_keep_builds_count}"
+                        f"Timing cache initialized: {cache_file_path}, retention:"
+                        f" {cache_retention_days} days, keep builds:"
+                        f" {cache_keep_builds_count}"
                     )
                 except ImportError as e:
                     logging.warning(f"Failed to import BuildTimingCache: {e}")
@@ -245,7 +248,8 @@ class BuildTUI:
             # Update the layout manager with the step change callback
             self.layout_manager.step_change_callback = self.step_change_callback
             logging.debug(
-                f"Updated layout manager step change callback: {self.layout_manager.step_change_callback is not None}"
+                "Updated layout manager step change callback:"
+                f" {self.layout_manager.step_change_callback is not None}"
             )
 
             # Update the host visibility manager with the step change callback
@@ -253,14 +257,16 @@ class BuildTUI:
                 self.step_change_callback
             )
             logging.debug(
-                f"Updated host visibility manager step change callback: {self.host_visibility_manager.step_change_callback is not None}"
+                "Updated host visibility manager step change callback:"
+                f" {self.host_visibility_manager.step_change_callback is not None}"
             )
 
             # Update existing host sections to use the step change callback
             for host_section in self.layout_manager.host_sections.values():
                 host_section.step_change_callback = self.step_change_callback
                 logging.debug(
-                    f"Updated host section {host_section.hostname} step change callback: {host_section.step_change_callback is not None}"
+                    f"Updated host section {host_section.hostname} step change"
+                    f" callback: {host_section.step_change_callback is not None}"
                 )
 
             # Initialize progress info for all host sections after they're created
@@ -275,7 +281,8 @@ class BuildTUI:
                                 )
                             )
                             logging.debug(
-                                f"Initialized progress info for {host_name}: {host_section.progress_info}"
+                                f"Initialized progress info for {host_name}:"
+                                f" {host_section.progress_info}"
                             )
 
             # Initialize renderer with auto-exit manager
@@ -283,7 +290,7 @@ class BuildTUI:
                 self.term, self.statistics_manager, self.auto_exit_manager
             )
 
-            self.host_sections: Dict[str, Any] = {}
+            self.host_sections: dict[str, Any] = {}
             self.running = True
             self.focused_host = 0
 
@@ -332,11 +339,13 @@ class BuildTUI:
                             else {}
                         )
                         logging.debug(
-                            f"Updated progress info for {host_name}: {host_section.progress_info}"
+                            f"Updated progress info for {host_name}:"
+                            f" {host_section.progress_info}"
                         )
                 else:
                     logging.debug(
-                        f"Host {host_name} not found in host visibility manager host sections"
+                        f"Host {host_name} not found in host visibility manager host"
+                        " sections"
                     )
             else:
                 logging.debug("No host visibility manager available")
@@ -390,10 +399,11 @@ class BuildTUI:
                             )
                         )
                         logging.debug(
-                            f"Updated initial progress info for {host_name}: {host_section.progress_info}"
+                            f"Updated initial progress info for {host_name}:"
+                            f" {host_section.progress_info}"
                         )
 
-    def _extract_build_timing(self, output_lines: List[str]) -> Dict[str, float]:
+    def _extract_build_timing(self, output_lines: list[str]) -> dict[str, float]:
         """
         Extract build timing data from output lines.
 
@@ -437,14 +447,16 @@ class BuildTUI:
         """Calculate and create host sections using LayoutManager."""
         try:
             logging.debug(
-                f"Setting up layout for {len(self.hosts)} hosts on terminal {self.term.width}x{self.term.height}"
+                f"Setting up layout for {len(self.hosts)} hosts on terminal"
+                f" {self.term.width}x{self.term.height}"
             )
 
             # Use LayoutManager to setup layout
             self.host_sections = self.layout_manager.setup_layout()
 
             logging.debug(
-                f"Layout setup completed: {len(self.host_sections)} host sections created"
+                f"Layout setup completed: {len(self.host_sections)} host sections"
+                " created"
             )
         except Exception as e:
             logging.error(f"Error in setup_layout: {e}")
@@ -496,7 +508,9 @@ class BuildTUI:
                             or "configure" in line
                         ):
                             logging.info(
-                                f"After step detection for {host}: current_step='{section.current_step}' from line: '{line.strip()}'"
+                                f"After step detection for {host}:"
+                                f" current_step='{section.current_step}' from line:"
+                                f" '{line.strip()}'"
                             )
 
                     # Check if status changed
@@ -516,7 +530,8 @@ class BuildTUI:
                         ):
                             has_updates = True
                             logging.debug(
-                                f"Host {host} timeout visibility change detected, triggering render"
+                                f"Host {host} timeout visibility change detected,"
+                                " triggering render"
                             )
                 else:
                     # Check if this host just started
@@ -525,7 +540,8 @@ class BuildTUI:
 
             # Debug logging for render state
             logging.debug(
-                f"Render state: full_screen_mode={self.full_screen_mode}, full_screen_host={self.full_screen_host}, menu_mode={self.menu_mode}"
+                f"Render state: full_screen_mode={self.full_screen_mode},"
+                f" full_screen_host={self.full_screen_host}, menu_mode={self.menu_mode}"
             )
 
             # Update scroll limits if in full-screen mode
@@ -535,7 +551,8 @@ class BuildTUI:
                     if "output" in result:
                         self._update_scroll_limits(result["output"])
                         logging.debug(
-                            f"Updated scroll limits for {self.full_screen_host}: output_lines={len(result['output'])}"
+                            f"Updated scroll limits for {self.full_screen_host}:"
+                            f" output_lines={len(result['output'])}"
                         )
                     else:
                         logging.debug(f"No output found for {self.full_screen_host}")
@@ -680,7 +697,8 @@ class BuildTUI:
             self.scroll_offset = 0  # Start at bottom (latest output)
             self.scroll_mode = False  # Start in auto-scroll mode
             logging.debug(
-                f"Entered full-screen mode for host {self.full_screen_host}, scroll_offset={self.scroll_offset}, scroll_mode={self.scroll_mode}"
+                f"Entered full-screen mode for host {self.full_screen_host},"
+                f" scroll_offset={self.scroll_offset}, scroll_mode={self.scroll_mode}"
             )
 
         # Update input handler navigation mode
@@ -700,7 +718,7 @@ class BuildTUI:
             self.scroll_offset = 0  # Reset scroll when exiting full-screen
             self.scroll_mode = False  # Exit scroll mode
             self.input_handler.set_navigation_mode(NavigationMode.HOST_NAVIGATION)
-            logging.debug(f"Exited full-screen mode via escape key")
+            logging.debug("Exited full-screen mode via escape key")
         elif self.menu_mode:
             # Exit menu mode
             self.menu_mode = False
@@ -738,7 +756,8 @@ class BuildTUI:
             )
             self.scroll_mode = True  # Enter manual scroll mode
             logging.debug(
-                f"Page up: scroll_offset={self.scroll_offset}, max={self.max_scroll_offset}"
+                f"Page up: scroll_offset={self.scroll_offset},"
+                f" max={self.max_scroll_offset}"
             )
         else:
             logging.debug("Page up requested but not in full-screen mode")
@@ -754,7 +773,8 @@ class BuildTUI:
             if self.scroll_offset == 0:
                 self.scroll_mode = False  # Back to auto-scroll mode
             logging.debug(
-                f"Page down: scroll_offset={self.scroll_offset}, scroll_mode={self.scroll_mode}"
+                f"Page down: scroll_offset={self.scroll_offset},"
+                f" scroll_mode={self.scroll_mode}"
             )
         else:
             logging.debug("Page down requested but not in full-screen mode")
@@ -766,7 +786,8 @@ class BuildTUI:
             self.scroll_offset = min(self.scroll_offset + 1, self.max_scroll_offset)
             self.scroll_mode = True  # Enter manual scroll mode
             logging.debug(
-                f"Line up: scroll_offset={self.scroll_offset}, max={self.max_scroll_offset}"
+                f"Line up: scroll_offset={self.scroll_offset},"
+                f" max={self.max_scroll_offset}"
             )
         else:
             logging.debug("Line up requested but not in full-screen mode")
@@ -779,7 +800,8 @@ class BuildTUI:
             if self.scroll_offset == 0:
                 self.scroll_mode = False  # Back to auto-scroll mode
             logging.debug(
-                f"Line down: scroll_offset={self.scroll_offset}, scroll_mode={self.scroll_mode}"
+                f"Line down: scroll_offset={self.scroll_offset},"
+                f" scroll_mode={self.scroll_mode}"
             )
         else:
             logging.debug("Line down requested but not in full-screen mode")
@@ -800,11 +822,11 @@ class BuildTUI:
         if self.full_screen_mode and self.full_screen_host:
             self.scroll_offset = 0  # Jump to end (latest output)
             self.scroll_mode = False  # Back to auto-scroll mode
-            logging.debug(f"End: scroll_offset=0 (latest output)")
+            logging.debug("End: scroll_offset=0 (latest output)")
         else:
             logging.debug("End key pressed but not in full-screen mode")
 
-    def _update_scroll_limits(self, log_lines: List[str]) -> None:
+    def _update_scroll_limits(self, log_lines: list[str]) -> None:
         """Update scroll limits based on available log content."""
         if log_lines:
             # Use same height calculation as renderer (8 lines for header, info, footer)
@@ -813,7 +835,9 @@ class BuildTUI:
             # Ensure current scroll offset is within bounds
             self.scroll_offset = min(self.scroll_offset, self.max_scroll_offset)
             logging.debug(
-                f"Updated scroll limits: log_lines={len(log_lines)}, term_height={self.term.height}, available_height={available_height}, max_offset={self.max_scroll_offset}, current={self.scroll_offset}"
+                f"Updated scroll limits: log_lines={len(log_lines)},"
+                f" term_height={self.term.height}, available_height={available_height},"
+                f" max_offset={self.max_scroll_offset}, current={self.scroll_offset}"
             )
         else:
             self.max_scroll_offset = 0
@@ -843,7 +867,8 @@ class BuildTUI:
             start_y = max(2, (self.term.height - help_height) // 2)
 
             logging.debug(
-                f"Drawing help overlay at ({start_x}, {start_y}) with size {help_width}x{help_height}"
+                f"Drawing help overlay at ({start_x}, {start_y}) with size"
+                f" {help_width}x{help_height}"
             )
 
             # Clear the area first, then draw help overlay
@@ -1061,7 +1086,8 @@ class BuildTUI:
                 or start_y + height > self.term.height
             ):
                 logging.warning(
-                    f"Help overlay would be off-screen: ({start_x}, {start_y}) {width}x{height}"
+                    f"Help overlay would be off-screen: ({start_x}, {start_y})"
+                    f" {width}x{height}"
                 )
                 return
 
@@ -1172,7 +1198,8 @@ class BuildTUI:
     def _handle_input_key(self, key: Any) -> None:
         """Handle a single key press using the InputHandler."""
         logging.debug(
-            f"Handling key: {key} (menu_mode={self.menu_mode}, full_screen_mode={self.full_screen_mode})"
+            f"Handling key: {key} (menu_mode={self.menu_mode},"
+            f" full_screen_mode={self.full_screen_mode})"
         )
 
         # Choose the appropriate navigation callbacks based on current mode
@@ -1337,8 +1364,8 @@ class BuildTUI:
                     # This is a new completion, record it
                     success = result["status"] == "SUCCESS"
                     error_message = None
-                    failed_step: Optional[str] = None
-                    failed_step_output: List[str] = []
+                    failed_step: str | None = None
+                    failed_step_output: list[str] = []
 
                     # Try to extract error message from output
                     if not success and result.get("output"):
@@ -1397,7 +1424,8 @@ class BuildTUI:
                                 success=success,
                             )
                             logging.debug(
-                                f"Recorded timing data for {cache_key} (original: {host_name}): {timing_data}"
+                                f"Recorded timing data for {cache_key} (original:"
+                                f" {host_name}): {timing_data}"
                             )
                         except Exception as e:
                             logging.warning(
@@ -1413,7 +1441,8 @@ class BuildTUI:
                         logging.debug(f"Completed progress tracking for {host_name}")
 
                     logging.debug(
-                        f"Build completed for {host_name}: success={success}, total_time={total_time:.2f}s"
+                        f"Build completed for {host_name}: success={success},"
+                        f" total_time={total_time:.2f}s"
                     )
 
         # Check if ALL builds are now complete and trigger auto-exit
@@ -1459,15 +1488,16 @@ class BuildTUI:
                         # Update the host section's progress info
                         host_section.progress_info = current_progress
                         logging.debug(
-                            f"Updated continuous progress info for {host_name}: {current_progress}"
+                            f"Updated continuous progress info for {host_name}:"
+                            f" {current_progress}"
                         )
 
 
-def read_hosts_from_file(filename: str) -> List[str]:
+def read_hosts_from_file(filename: str) -> list[str]:
     """Read hosts from a file, one per line."""
     hosts = []
     try:
-        with open(filename, "r", encoding="utf-8") as f:
+        with open(filename, encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 # Skip blank lines and comments
@@ -1529,7 +1559,10 @@ Hosts file format:
     parser.add_argument(
         "-f",
         "--hosts-file",
-        help="Read hosts from file, one per line. Lines starting with # or blank lines are ignored.",
+        help=(
+            "Read hosts from file, one per line. Lines starting with # or blank lines"
+            " are ignored."
+        ),
     )
     parser.add_argument(
         "--max-concurrent",
@@ -1551,7 +1584,10 @@ Hosts file format:
         "--auto-exit-delay",
         type=int,
         default=300,
-        help="Auto-exit delay in seconds after last build completes (default: 300 = 5 minutes)",
+        help=(
+            "Auto-exit delay in seconds after last build completes (default: 300 = 5"
+            " minutes)"
+        ),
     )
     parser.add_argument(
         "--no-auto-exit",
@@ -1594,7 +1630,7 @@ Hosts file format:
         metavar="N",
         help=(
             "Number of trailing log lines from the failed step to show under "
-            f"each FAILED host in the build summary (default: "
+            "each FAILED host in the build summary (default: "
             f"{Config.FAILURE_SUMMARY_LINES}, 0 disables)"
         ),
     )
@@ -1632,7 +1668,7 @@ Hosts file format:
     return args
 
 
-def format_host_table(hosts: List[str]) -> str:
+def format_host_table(hosts: list[str]) -> str:
     """Formats the host list into a text table with a border."""
     if not hosts:
         return "No hosts."

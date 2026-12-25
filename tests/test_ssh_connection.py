@@ -4,20 +4,20 @@ Unit tests for SSHConnection class and related functions.
 """
 
 import unittest
-from unittest.mock import Mock, patch, MagicMock
+from unittest.mock import Mock, patch
+
 import paramiko
-import socket
 
 from redland_forge.ssh_connection import (
-    SSHConnection,
-    parse_hostname,
-    SSHConnectionError,
-    FileTransferError,
     BuildExecutionError,
-    BuildTimeoutError,
-    TerminalError,
-    ConfigurationError,
     BuildRedlandError,
+    BuildTimeoutError,
+    ConfigurationError,
+    FileTransferError,
+    SSHConnection,
+    SSHConnectionError,
+    TerminalError,
+    parse_hostname,
 )
 
 
@@ -197,7 +197,7 @@ class TestSSHConnection(unittest.TestCase):
         """Test connection timeout."""
         mock_client = Mock()
         mock_ssh_client_class.return_value = mock_client
-        mock_client.connect.side_effect = socket.timeout("Connection timeout")
+        mock_client.connect.side_effect = TimeoutError("Connection timeout")
 
         with self.assertRaises(SSHConnectionError) as context:
             self.connection.connect()

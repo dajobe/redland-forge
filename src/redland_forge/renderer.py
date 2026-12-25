@@ -7,19 +7,18 @@ A module for handling all UI rendering logic in the TUI.
 
 import logging
 import time
-from typing import Dict, Any, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Optional
 
 if TYPE_CHECKING:
     from .auto_exit_manager import AutoExitManager
 
 from blessed import Terminal
 
-from .config import Config
 from .color_manager import ColorManager
-from .host_section import Colors
+from .config import Config
 from .screen_buffer import ScreenBuffer
-from .text_formatter import TextFormatter, visual_length
 from .statistics_manager import StatisticsManager
+from .text_formatter import TextFormatter, visual_length
 
 
 class Renderer:
@@ -51,8 +50,8 @@ class Renderer:
     def render_header(
         self,
         tarball: str,
-        host_sections: Dict[str, Any],
-        ssh_results: Dict[str, Dict[str, Any]],
+        host_sections: dict[str, Any],
+        ssh_results: dict[str, dict[str, Any]],
     ) -> None:
         """
         Render the header with a nice border.
@@ -218,7 +217,7 @@ class Renderer:
                 self.screen.write_line(3, bottom_border)
 
     def render_footer(
-        self, host_sections: Dict[str, Any], ssh_results: Dict[str, Dict[str, Any]]
+        self, host_sections: dict[str, Any], ssh_results: dict[str, dict[str, Any]]
     ) -> None:
         """
         Render the footer with a nice border.
@@ -232,8 +231,14 @@ class Renderer:
         # Get statistics using the statistics manager
         stats = self.statistics_manager.calculate_statistics(host_sections, ssh_results)
 
-        status_line = f"Global Status: {stats['active']} active, {stats['completed']} completed, {stats['failed']} failed"
-        progress_line = f"Visible Progress: {stats['overall_progress']:.1f}% ({stats['total_completed']}/{stats['total_hosts']})"
+        status_line = (
+            f"Global Status: {stats['active']} active, {stats['completed']} completed,"
+            f" {stats['failed']} failed"
+        )
+        progress_line = (
+            f"Visible Progress: {stats['overall_progress']:.1f}%"
+            f" ({stats['total_completed']}/{stats['total_hosts']})"
+        )
 
         # Use consistent border color (white) for all borders
         border_color = ColorManager.get_ansi_color(ColorManager.DEFAULT_BORDER_COLOR)
@@ -306,9 +311,9 @@ class Renderer:
     def render_completion_message(
         self,
         visible_hosts: int,
-        ssh_results: Dict[str, Dict[str, Any]],
+        ssh_results: dict[str, dict[str, Any]],
         connection_queue: list,
-        active_connections: Dict[str, Any],
+        active_connections: dict[str, Any],
     ) -> None:
         """
         Render completion message when no hosts are visible.
@@ -328,7 +333,8 @@ class Renderer:
         active_count = len(active_connections)
 
         logging.debug(
-            f"Build status: processed={total_processed}, queue={queue_size}, active={active_count}, visible_hosts={visible_hosts}"
+            f"Build status: processed={total_processed}, queue={queue_size},"
+            f" active={active_count}, visible_hosts={visible_hosts}"
         )
 
         # All builds are completed if:
@@ -362,9 +368,9 @@ class Renderer:
 
     def render_host_sections(
         self,
-        host_sections: Dict[str, Any],
-        ssh_results: Dict[str, Dict[str, Any]],
-        focused_host: Optional[str] = None,
+        host_sections: dict[str, Any],
+        ssh_results: dict[str, dict[str, Any]],
+        focused_host: str | None = None,
     ) -> int:
         """
         Render all host sections.
@@ -394,7 +400,8 @@ class Renderer:
                         visible_hosts += 1
                     else:
                         logging.debug(
-                            f"Host {host} completed {time_since_update:.1f}s ago, hiding from display"
+                            f"Host {host} completed {time_since_update:.1f}s ago,"
+                            " hiding from display"
                         )
                 elif result["status"] == "FAILED":
                     time_since_update = time.time() - section.last_update
@@ -403,12 +410,13 @@ class Renderer:
                         visible_hosts += 1
                     else:
                         logging.debug(
-                            f"Host {host} failed {time_since_update:.1f}s ago, hiding from display"
+                            f"Host {host} failed {time_since_update:.1f}s ago, hiding"
+                            " from display"
                         )
 
         return visible_hosts
 
-    def update_timers(self, host_sections: Dict[str, Any]) -> None:
+    def update_timers(self, host_sections: dict[str, Any]) -> None:
         """
         Update duration timers for all host sections.
 
@@ -506,17 +514,17 @@ class Renderer:
     def render_full_ui(
         self,
         tarball: str,
-        host_sections: Dict[str, Any],
-        ssh_results: Dict[str, Dict[str, Any]],
+        host_sections: dict[str, Any],
+        ssh_results: dict[str, dict[str, Any]],
         connection_queue: list,
-        active_connections: Dict[str, Any],
+        active_connections: dict[str, Any],
         has_updates: bool = False,
         full_screen_mode: bool = False,
-        full_screen_host: Optional[str] = None,
+        full_screen_host: str | None = None,
         menu_mode: bool = False,
-        menu_options: Optional[list] = None,
+        menu_options: list | None = None,
         menu_selection: int = 0,
-        focused_host: Optional[str] = None,
+        focused_host: str | None = None,
         scroll_offset: int = 0,
         scroll_mode: bool = False,
         max_scroll_offset: int = 0,
@@ -605,7 +613,7 @@ class Renderer:
             self._simple_output_mode(host_sections, ssh_results)
 
     def _simple_output_mode(
-        self, host_sections: Dict[str, Any], ssh_results: Dict[str, Dict[str, Any]]
+        self, host_sections: dict[str, Any], ssh_results: dict[str, dict[str, Any]]
     ) -> None:
         """
         Fallback simple output mode when blessed fails.
@@ -646,8 +654,8 @@ class Renderer:
     def render_full_screen_host(
         self,
         host_name: str,
-        host_sections: Dict[str, Any],
-        ssh_results: Dict[str, Dict[str, Any]],
+        host_sections: dict[str, Any],
+        ssh_results: dict[str, dict[str, Any]],
         scroll_offset: int = 0,
         scroll_mode: bool = False,
         max_scroll_offset: int = 0,
@@ -663,7 +671,8 @@ class Renderer:
         import logging
 
         logging.debug(
-            f"render_full_screen_host called: host={host_name}, scroll_offset={scroll_offset}, scroll_mode={scroll_mode}"
+            f"render_full_screen_host called: host={host_name},"
+            f" scroll_offset={scroll_offset}, scroll_mode={scroll_mode}"
         )
 
         if host_name not in host_sections:
@@ -702,7 +711,8 @@ class Renderer:
             import logging
 
             logging.debug(
-                f"Full-screen render: host={host_name}, total_lines={total_lines}, scroll_offset={scroll_offset}, scroll_mode={scroll_mode}"
+                f"Full-screen render: host={host_name}, total_lines={total_lines},"
+                f" scroll_offset={scroll_offset}, scroll_mode={scroll_mode}"
             )
 
             if total_lines > 0:
@@ -730,11 +740,13 @@ class Renderer:
                 # Show scroll indicator
                 if scroll_mode:
                     self._write_row(
-                        f"--- SCROLL MODE: Showing lines {start_line + 1}-{end_line} of {total_lines} ---"
+                        f"--- SCROLL MODE: Showing lines {start_line + 1}-{end_line} of"
+                        f" {total_lines} ---"
                     )
                 elif total_lines > available_height:
                     self._write_row(
-                        f"--- Showing last {available_height} of {total_lines} lines ---"
+                        f"--- Showing last {available_height} of {total_lines}"
+                        " lines ---"
                     )
 
                 # Display visible lines
@@ -746,7 +758,8 @@ class Renderer:
                 if total_lines > available_height:
                     if actual_scroll_offset > 0:
                         self._write_row(
-                            f"--- Scroll: {actual_scroll_offset} lines up from bottom ---"
+                            f"--- Scroll: {actual_scroll_offset} lines up from"
+                            " bottom ---"
                         )
                     else:
                         self._write_row("--- At latest output ---")

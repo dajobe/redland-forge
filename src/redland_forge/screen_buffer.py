@@ -10,7 +10,7 @@ many small, individually flushed writes that make the display flicker.
 """
 
 import sys
-from typing import List, Optional, TextIO
+from typing import TextIO
 
 from blessed import Terminal
 
@@ -18,7 +18,7 @@ from blessed import Terminal
 class ScreenBuffer:
     """Double-buffered terminal frame with row-level change detection."""
 
-    def __init__(self, term: Terminal, stream: Optional[TextIO] = None) -> None:
+    def __init__(self, term: Terminal, stream: TextIO | None = None) -> None:
         """
         Initialize the screen buffer.
 
@@ -33,8 +33,8 @@ class ScreenBuffer:
         self.stream: TextIO = stream if stream is not None else sys.stdout
         self.width = 0
         self.height = 0
-        self._rows: List[str] = []
-        self._previous: Optional[List[str]] = None
+        self._rows: list[str] = []
+        self._previous: list[str] | None = None
         self._force_full = True
         self._next_row = 0
         self.begin_frame()
@@ -86,7 +86,7 @@ class ScreenBuffer:
             or self._previous is None
             or len(self._previous) != len(self._rows)
         )
-        parts: List[str] = []
+        parts: list[str] = []
         if full:
             parts.append(str(self.term.clear()))
         previous = self._previous if self._previous is not None else []

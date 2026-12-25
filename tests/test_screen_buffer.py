@@ -88,11 +88,7 @@ class TestScreenBufferFlush(unittest.TestCase):
         self.screen.flush()
         self.assertEqual(
             self.output(),
-            "<clear>"
-            "<move 0,0><eol>top"
-            "<move 1,0><eol>"
-            "<move 2,0><eol>"
-            "<move 3,0><eol>",
+            "<clear><move 0,0><eol>top<move 1,0><eol><move 2,0><eol><move 3,0><eol>",
         )
 
     def test_unchanged_frame_writes_nothing(self):

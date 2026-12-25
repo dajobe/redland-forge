@@ -10,8 +10,8 @@ import re
 import shutil
 import textwrap
 import time
-from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, field
+from typing import Any
 
 from .color_manager import ColorManager
 from .config import Config
@@ -75,7 +75,7 @@ def is_failure_line(line: str) -> bool:
     return any(keyword in line for keyword in FAILURE_KEYWORDS)
 
 
-def select_failure_lines(output_lines: List[str], count: int) -> List[str]:
+def select_failure_lines(output_lines: list[str], count: int) -> list[str]:
     """
     Pick the trailing lines of a failed step's output worth showing.
 
@@ -122,14 +122,14 @@ class BuildResult:
 
     host_name: str
     success: bool
-    error_message: Optional[str] = None
-    configure_time: Optional[float] = None
-    make_time: Optional[float] = None
-    total_time: Optional[float] = None
-    start_time: Optional[float] = None
-    end_time: Optional[float] = None
-    failed_step: Optional[str] = None
-    failure_lines: List[str] = field(default_factory=list)
+    error_message: str | None = None
+    configure_time: float | None = None
+    make_time: float | None = None
+    total_time: float | None = None
+    start_time: float | None = None
+    end_time: float | None = None
+    failed_step: str | None = None
+    failure_lines: list[str] = field(default_factory=list)
 
 
 class BuildSummaryCollector:
@@ -144,8 +144,8 @@ class BuildSummaryCollector:
                 to keep for each failed build; 0 disables the excerpt
         """
         self.build_start_time = time.time()
-        self.host_results: Dict[str, BuildResult] = {}
-        self.host_start_times: Dict[str, float] = {}
+        self.host_results: dict[str, BuildResult] = {}
+        self.host_start_times: dict[str, float] = {}
         self.failure_lines = max(0, failure_lines)
 
         logging.debug(
@@ -177,12 +177,12 @@ class BuildSummaryCollector:
         self,
         host_name: str,
         success: bool,
-        error_message: Optional[str] = None,
-        configure_time: Optional[float] = None,
-        make_time: Optional[float] = None,
-        total_time: Optional[float] = None,
-        failed_step: Optional[str] = None,
-        output_lines: Optional[List[str]] = None,
+        error_message: str | None = None,
+        configure_time: float | None = None,
+        make_time: float | None = None,
+        total_time: float | None = None,
+        failed_step: str | None = None,
+        output_lines: list[str] | None = None,
     ) -> None:
         """
         Record the result of a build for a specific host.
@@ -205,7 +205,7 @@ class BuildSummaryCollector:
         if total_time is None and start_time is not None:
             total_time = end_time - start_time
 
-        failure_lines: List[str] = []
+        failure_lines: list[str] = []
         if not success and output_lines:
             failure_lines = select_failure_lines(output_lines, self.failure_lines)
 
@@ -233,10 +233,10 @@ class BuildSummaryCollector:
         else:
             logging.debug(
                 f"Recorded build result for {host_name}: success={success}, "
-                f"total_time=None"
+                "total_time=None"
             )
 
-    def get_build_result(self, host_name: str) -> Optional[BuildResult]:
+    def get_build_result(self, host_name: str) -> BuildResult | None:
         """
         Get the build result for a specific host.
 
@@ -248,7 +248,7 @@ class BuildSummaryCollector:
         """
         return self.host_results.get(host_name)
 
-    def get_all_results(self) -> Dict[str, BuildResult]:
+    def get_all_results(self) -> dict[str, BuildResult]:
         """
         Get all build results.
 
@@ -257,7 +257,7 @@ class BuildSummaryCollector:
         """
         return self.host_results.copy()
 
-    def get_successful_builds(self) -> List[BuildResult]:
+    def get_successful_builds(self) -> list[BuildResult]:
         """
         Get all successful builds.
 
@@ -266,7 +266,7 @@ class BuildSummaryCollector:
         """
         return [result for result in self.host_results.values() if result.success]
 
-    def get_failed_builds(self) -> List[BuildResult]:
+    def get_failed_builds(self) -> list[BuildResult]:
         """
         Get all failed builds.
 
@@ -284,7 +284,7 @@ class BuildSummaryCollector:
         """
         return time.time() - self.build_start_time
 
-    def _format_duration(self, seconds: Optional[float]) -> str:
+    def _format_duration(self, seconds: float | None) -> str:
         """
         Format duration in seconds to human-readable string.
 
@@ -309,7 +309,7 @@ class BuildSummaryCollector:
         """
         return shutil.get_terminal_size((DEFAULT_SUMMARY_WIDTH, 24)).columns
 
-    def _format_failure_excerpt(self, result: BuildResult, width: int) -> List[str]:
+    def _format_failure_excerpt(self, result: BuildResult, width: int) -> list[str]:
         """
         Format the trailing log lines of a failed build for the summary.
 
@@ -361,7 +361,7 @@ class BuildSummaryCollector:
 
         return lines
 
-    def generate_summary(self, width: Optional[int] = None) -> str:
+    def generate_summary(self, width: int | None = None) -> str:
         """
         Generate formatted summary for stdout output.
 
@@ -497,7 +497,7 @@ class BuildSummaryCollector:
         print(summary, flush=True)  # Force immediate flush
         logging.info("Build summary printed to stdout")
 
-    def get_statistics_summary(self) -> Dict[str, Any]:
+    def get_statistics_summary(self) -> dict[str, Any]:
         """
         Get a statistics summary for internal use.
 

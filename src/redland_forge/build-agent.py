@@ -12,7 +12,6 @@ import shutil
 import subprocess
 import sys
 import tarfile
-import tempfile
 from datetime import datetime
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -164,7 +163,7 @@ def get_cpu_count() -> int:
             except (subprocess.CalledProcessError, FileNotFoundError):
                 # Fallback to reading /proc/cpuinfo on Linux
                 try:
-                    with open("/proc/cpuinfo", "r") as f:
+                    with open("/proc/cpuinfo") as f:
                         return len([line for line in f if line.startswith("processor")])
                 except FileNotFoundError:
                     return 1
@@ -602,7 +601,7 @@ def main() -> int:
     # Show configure build summary if available
     configure_log = logs / "configure.log"
     if configure_log.exists():
-        with open(configure_log, "r") as f:
+        with open(configure_log) as f:
             content = f.read()
             # Extract build summary section
             import re

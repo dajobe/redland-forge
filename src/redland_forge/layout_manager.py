@@ -6,11 +6,12 @@ A module for managing terminal layout and host section positioning in the TUI.
 """
 
 import logging
-from typing import Dict, List, Tuple, Optional, Any, Callable
+from collections.abc import Callable
+from typing import Any
+
 from blessed import Terminal
 
 from .config import Config
-from .color_manager import ColorManager
 from .host_section import HostSection
 
 
@@ -18,7 +19,10 @@ class LayoutManager:
     """Manages terminal layout and host section positioning."""
 
     def __init__(
-        self, terminal: Terminal, hosts: List[str], step_change_callback: Optional[Callable] = None
+        self,
+        terminal: Terminal,
+        hosts: list[str],
+        step_change_callback: Callable | None = None,
     ) -> None:
         """
         Initialize the layout manager.
@@ -31,9 +35,9 @@ class LayoutManager:
         self.term = terminal
         self.hosts = hosts
         self.step_change_callback = step_change_callback
-        self.host_sections: Dict[str, HostSection] = {}
+        self.host_sections: dict[str, HostSection] = {}
 
-    def setup_layout(self) -> Dict[str, HostSection]:
+    def setup_layout(self) -> dict[str, HostSection]:
         """
         Calculate and create host sections based on terminal dimensions.
 
@@ -42,7 +46,8 @@ class LayoutManager:
         """
         try:
             logging.debug(
-                f"Setting up layout for {len(self.hosts)} hosts on terminal {self.term.width}x{self.term.height}"
+                f"Setting up layout for {len(self.hosts)} hosts on terminal"
+                f" {self.term.width}x{self.term.height}"
             )
 
             # Handle very small terminals
@@ -67,7 +72,7 @@ class LayoutManager:
             traceback.print_exc()
             raise
 
-    def _calculate_small_terminal_layout(self) -> Dict[str, Any]:
+    def _calculate_small_terminal_layout(self) -> dict[str, Any]:
         """
         Calculate layout for very small terminals.
 
@@ -100,7 +105,10 @@ class LayoutManager:
                 max_visible_hosts = 0
 
         logging.debug(
-            f"Small terminal mode: available_height={available_height}, section_height={section_height}, max_section_height={max_section_height}, max_visible_hosts={max_visible_hosts}"
+            f"Small terminal mode: available_height={available_height},"
+            f" section_height={section_height},"
+            f" max_section_height={max_section_height},"
+            f" max_visible_hosts={max_visible_hosts}"
         )
 
         return {
@@ -110,7 +118,7 @@ class LayoutManager:
             "section_height": section_height,
         }
 
-    def _calculate_normal_terminal_layout(self) -> Dict[str, Any]:
+    def _calculate_normal_terminal_layout(self) -> dict[str, Any]:
         """
         Calculate layout for normal-sized terminals.
 
@@ -132,7 +140,8 @@ class LayoutManager:
         section_height = max(min_host_height, available_height // max_visible_hosts)
 
         logging.debug(
-            f"Normal terminal mode: available_height={available_height}, max_visible_hosts={max_visible_hosts}, section_height={section_height}"
+            f"Normal terminal mode: available_height={available_height},"
+            f" max_visible_hosts={max_visible_hosts}, section_height={section_height}"
         )
 
         return {
@@ -142,7 +151,7 @@ class LayoutManager:
             "section_height": section_height,
         }
 
-    def _create_host_sections(self, layout_info: Dict[str, Any]) -> None:
+    def _create_host_sections(self, layout_info: dict[str, Any]) -> None:
         """
         Create host sections based on layout information.
 
@@ -166,14 +175,17 @@ class LayoutManager:
                 start_y + section_height > self.term.height - footer_space
             ):  # Leave space for footer
                 logging.debug(
-                    f"Skipping host {host} - would render outside bounds (start_y={start_y}, height={section_height}, term_height={self.term.height})"
+                    f"Skipping host {host} - would render outside bounds"
+                    f" (start_y={start_y}, height={section_height},"
+                    f" term_height={self.term.height})"
                 )
                 continue
             self.host_sections[host] = HostSection(
                 host, start_y, section_height, self.step_change_callback
             )
             logging.debug(
-                f"Created host section for {host}: start_y={start_y}, height={section_height}, end_y={start_y + section_height}"
+                f"Created host section for {host}: start_y={start_y},"
+                f" height={section_height}, end_y={start_y + section_height}"
             )
 
     def get_max_visible_hosts(self) -> int:
@@ -259,7 +271,7 @@ class LayoutManager:
             del self.host_sections[host]
             logging.debug(f"Removed host section for {host}")
 
-    def get_host_section(self, host: str) -> Optional[HostSection]:
+    def get_host_section(self, host: str) -> HostSection | None:
         """
         Get a host section by hostname.
 
@@ -271,7 +283,7 @@ class LayoutManager:
         """
         return self.host_sections.get(host)
 
-    def get_all_host_sections(self) -> Dict[str, HostSection]:
+    def get_all_host_sections(self) -> dict[str, HostSection]:
         """
         Get all host sections.
 
@@ -280,7 +292,7 @@ class LayoutManager:
         """
         return self.host_sections.copy()
 
-    def get_visible_hosts(self) -> List[str]:
+    def get_visible_hosts(self) -> list[str]:
         """
         Get list of visible hostnames.
 
@@ -289,7 +301,7 @@ class LayoutManager:
         """
         return list(self.host_sections.keys())
 
-    def get_hidden_hosts(self) -> List[str]:
+    def get_hidden_hosts(self) -> list[str]:
         """
         Get list of hosts that are not visible.
 
@@ -310,7 +322,7 @@ class LayoutManager:
         """
         return host in self.host_sections
 
-    def get_section_position(self, host: str) -> Optional[Tuple[int, int]]:
+    def get_section_position(self, host: str) -> tuple[int, int] | None:
         """
         Get the position and size of a host section.
 
@@ -337,12 +349,14 @@ class LayoutManager:
             for host, section in self.host_sections.items():
                 if section.start_y < 0:
                     logging.error(
-                        f"Host {host} section starts at negative Y position: {section.start_y}"
+                        f"Host {host} section starts at negative Y position:"
+                        f" {section.start_y}"
                     )
                     return False
                 if section.start_y + section.height > self.term.height:
                     logging.error(
-                        f"Host {host} section extends beyond terminal height: {section.start_y + section.height} > {self.term.height}"
+                        f"Host {host} section extends beyond terminal height:"
+                        f" {section.start_y + section.height} > {self.term.height}"
                     )
                     return False
                 # For small terminals, allow smaller sections
@@ -353,7 +367,8 @@ class LayoutManager:
                 )
                 if section.height < min_height:
                     logging.error(
-                        f"Host {host} section height too small: {section.height} < {min_height}"
+                        f"Host {host} section height too small: {section.height} <"
+                        f" {min_height}"
                     )
                     return False
 
@@ -363,7 +378,8 @@ class LayoutManager:
                 for section2 in sections[i + 1 :]:
                     if self._sections_overlap(section1, section2):
                         logging.error(
-                            f"Sections overlap: {section1.hostname} and {section2.hostname}"
+                            f"Sections overlap: {section1.hostname} and"
+                            f" {section2.hostname}"
                         )
                         return False
 
@@ -389,7 +405,7 @@ class LayoutManager:
             or section2.start_y + section2.height <= section1.start_y
         )
 
-    def get_layout_info(self) -> Dict[str, Any]:
+    def get_layout_info(self) -> dict[str, Any]:
         """
         Get comprehensive layout information.
 
@@ -409,7 +425,7 @@ class LayoutManager:
             "layout_valid": self.validate_layout(),
         }
 
-    def resize_layout(self) -> Dict[str, HostSection]:
+    def resize_layout(self) -> dict[str, HostSection]:
         """
         Recalculate layout after terminal resize.
 
@@ -422,4 +438,3 @@ class LayoutManager:
 
 
 # Import Colors here to avoid circular imports
-from .host_section import Colors

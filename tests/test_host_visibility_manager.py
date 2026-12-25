@@ -3,12 +3,11 @@
 Tests for HostVisibilityManager module.
 """
 
-import unittest
-from unittest.mock import Mock, patch, MagicMock
 import time
+import unittest
+from unittest.mock import Mock, patch
 
 from redland_forge.host_visibility_manager import HostVisibilityManager
-from redland_forge.host_section import HostSection
 
 
 class TestHostVisibilityManagerInitialization(unittest.TestCase):
@@ -115,7 +114,9 @@ class TestHostVisibilityManagerHostSectionManagement(unittest.TestCase):
 
     def test_add_host_section_basic(self):
         """Test adding a host section."""
-        with patch("redland_forge.host_visibility_manager.HostSection") as mock_host_section_class:
+        with patch(
+            "redland_forge.host_visibility_manager.HostSection"
+        ) as mock_host_section_class:
             mock_section = Mock()
             mock_host_section_class.return_value = mock_section
 
@@ -138,7 +139,9 @@ class TestHostVisibilityManagerHostSectionManagement(unittest.TestCase):
             "host4": Mock(),
         }
 
-        with patch("redland_forge.host_visibility_manager.HostSection") as mock_host_section_class:
+        with patch(
+            "redland_forge.host_visibility_manager.HostSection"
+        ) as mock_host_section_class:
             self.manager._add_host_section("host5")
 
             # Should not create new section

@@ -6,8 +6,8 @@ Unit tests for LayoutManager class.
 import unittest
 from unittest.mock import Mock, patch
 
-from redland_forge.layout_manager import LayoutManager
 from redland_forge.host_section import HostSection
+from redland_forge.layout_manager import LayoutManager
 
 
 # Test configuration constants

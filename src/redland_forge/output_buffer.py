@@ -5,8 +5,6 @@ Output Buffer Module
 A utility module for managing output buffering with automatic line limiting.
 """
 
-from typing import List
-
 
 class OutputBuffer:
     """Efficient output buffer for managing build output lines."""
@@ -19,7 +17,7 @@ class OutputBuffer:
             max_lines: Maximum number of lines to keep in buffer
         """
         self.max_lines = max_lines
-        self.lines: List[str] = []
+        self.lines: list[str] = []
         self.total_lines_processed = 0
 
     def add_line(self, line: str) -> None:
@@ -41,7 +39,7 @@ class OutputBuffer:
         if len(self.lines) > self.max_lines:
             self.lines = self.lines[-self.max_lines :]
 
-    def get_recent_lines(self, count: int) -> List[str]:
+    def get_recent_lines(self, count: int) -> list[str]:
         """
         Get the most recent lines from the buffer.
 
@@ -55,7 +53,7 @@ class OutputBuffer:
             return self.lines.copy()
         return self.lines[-count:] if len(self.lines) > count else self.lines
 
-    def get_all_lines(self) -> List[str]:
+    def get_all_lines(self) -> list[str]:
         """
         Get all lines in the buffer.
 

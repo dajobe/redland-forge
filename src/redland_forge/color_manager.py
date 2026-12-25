@@ -10,14 +10,14 @@ and color formatting utilities.
 import logging
 import os
 import sys
-from typing import Dict, Any, Optional
+from typing import Any
 
 
 class ColorManager:
     """Centralized color management for the application."""
 
     # Global color mode setting
-    _color_forced: Optional[bool] = None  # None = auto, True = force, False = disable
+    _color_forced: bool | None = None  # None = auto, True = force, False = disable
 
     # ANSI color code definitions - centralized for easy modification
     ANSI_COLORS = {
@@ -194,7 +194,7 @@ class ColorManager:
         return f"{color_code}{text}{reset_code}"
 
     @classmethod
-    def get_color_settings(cls) -> Dict[str, Any]:
+    def get_color_settings(cls) -> dict[str, Any]:
         """
         Get all color and formatting settings.
 

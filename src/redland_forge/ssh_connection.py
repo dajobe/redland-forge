@@ -6,8 +6,6 @@ A utility module for managing SSH connections with paramiko.
 """
 
 import logging
-import socket
-from typing import Optional, Tuple
 
 import paramiko
 
@@ -22,7 +20,7 @@ class SSHConnectionError(BuildRedlandError):
     """Raised when SSH connection fails."""
 
     def __init__(
-        self, hostname: str, message: str, original_error: Optional[Exception] = None
+        self, hostname: str, message: str, original_error: Exception | None = None
     ) -> None:
         self.hostname = hostname
         self.original_error = original_error
@@ -39,7 +37,8 @@ class FileTransferError(BuildRedlandError):
         self.local_path = local_path
         self.remote_path = remote_path
         super().__init__(
-            f"File transfer failed for {hostname} ({local_path} -> {remote_path}): {message}"
+            f"File transfer failed for {hostname} ({local_path} -> {remote_path}):"
+            f" {message}"
         )
 
 
@@ -68,9 +67,7 @@ class BuildTimeoutError(BuildRedlandError):
 class TerminalError(BuildRedlandError):
     """Raised when terminal operations fail."""
 
-    def __init__(
-        self, message: str, original_error: Optional[Exception] = None
-    ) -> None:
+    def __init__(self, message: str, original_error: Exception | None = None) -> None:
         self.original_error = original_error
         super().__init__(f"Terminal error: {message}")
 
@@ -81,7 +78,7 @@ class ConfigurationError(BuildRedlandError):
     pass
 
 
-def parse_hostname(hostname: str) -> Tuple[Optional[str], str]:
+def parse_hostname(hostname: str) -> tuple[str | None, str]:
     """
     Parse hostname into username and hostname parts.
 
@@ -101,7 +98,7 @@ class SSHConnection:
     """Manages SSH connections using paramiko."""
 
     def __init__(
-        self, hostname: str, username: Optional[str] = None, timeout: int = 30
+        self, hostname: str, username: str | None = None, timeout: int = 30
     ) -> None:
         """
         Initialize SSH connection.
@@ -114,8 +111,8 @@ class SSHConnection:
         self.hostname = hostname
         self.username = username
         self.timeout = timeout
-        self.client: Optional[paramiko.SSHClient] = None
-        self.sftp: Optional[paramiko.SFTPClient] = None
+        self.client: paramiko.SSHClient | None = None
+        self.sftp: paramiko.SFTPClient | None = None
 
     def connect(self) -> bool:
         """
@@ -151,14 +148,14 @@ class SSHConnection:
             if reason:
                 message += f": {reason}"
             raise SSHConnectionError(self.hostname, message, e)
-        except socket.timeout as e:
+        except TimeoutError as e:
             logging.error(f"Connection timeout for {self.hostname}: {e}")
             raise SSHConnectionError(self.hostname, "Connection timeout", e)
         except Exception as e:
             logging.error(f"Failed to connect to {self.hostname}: {e}")
             raise SSHConnectionError(self.hostname, f"Connection failed: {str(e)}", e)
 
-    def get_effective_username(self) -> Optional[str]:
+    def get_effective_username(self) -> str | None:
         """
         Get the effective username being used for the SSH connection.
 
@@ -195,7 +192,7 @@ class SSHConnection:
             return f"{effective_username}@{self.hostname}"
         return self.hostname
 
-    def execute_command(self, command: str) -> Tuple[int, str, str]:
+    def execute_command(self, command: str) -> tuple[int, str, str]:
         """
         Execute a command and return (exit_code, stdout, stderr).
 
@@ -283,7 +280,7 @@ class SSHConnection:
         """
         return self.client is not None and self.client.get_transport() is not None
 
-    def get_transport(self) -> Optional[paramiko.Transport]:
+    def get_transport(self) -> paramiko.Transport | None:
         """
         Get the underlying paramiko transport.
 

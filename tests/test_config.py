@@ -3,11 +3,11 @@
 Unit tests for Config class.
 """
 
-import unittest
 import logging
+import unittest
 
-from redland_forge.config import Config
 from redland_forge.color_manager import ColorManager
+from redland_forge.config import Config
 
 
 class TestConfig(unittest.TestCase):

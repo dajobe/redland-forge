@@ -5,7 +5,8 @@ Tests for AutoExitManager class.
 
 import time
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
+
 from redland_forge.auto_exit_manager import AutoExitManager
 
 

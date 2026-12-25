@@ -4,6 +4,7 @@ Unit tests for OutputBuffer class.
 """
 
 import unittest
+
 from redland_forge.output_buffer import OutputBuffer
 
 

@@ -3,9 +3,10 @@
 Unit tests for ProgressDisplayManager
 """
 
-import unittest
 import time
-from unittest.mock import Mock, MagicMock
+import unittest
+from unittest.mock import Mock
+
 from redland_forge.progress_display_manager import ProgressDisplayManager
 
 

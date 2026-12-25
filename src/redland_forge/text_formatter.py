@@ -7,7 +7,6 @@ A utility module for text formatting operations with ANSI color code support.
 
 import re
 import unicodedata
-from typing import List
 
 
 def visual_length(text: str) -> int:

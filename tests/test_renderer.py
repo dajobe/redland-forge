@@ -3,16 +3,14 @@
 Tests for the Renderer module.
 """
 
-import unittest
-from unittest.mock import Mock, patch, MagicMock
 import time
+import unittest
+from unittest.mock import Mock, patch
 
-from blessed import Terminal
-
+from redland_forge.config import Config
+from redland_forge.host_section import HostSection
 from redland_forge.renderer import Renderer
 from redland_forge.statistics_manager import StatisticsManager
-from redland_forge.host_section import HostSection
-from redland_forge.config import Config
 
 
 def create_mock_terminal():

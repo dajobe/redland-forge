@@ -6,13 +6,13 @@ A module for managing and calculating build statistics in the TUI.
 """
 
 import logging
-from typing import Dict, List, Any
+from typing import Any
 
 
 class StatisticsManager:
     """Manages build statistics and progress tracking."""
 
-    def __init__(self, all_hosts: List[str]) -> None:
+    def __init__(self, all_hosts: list[str]) -> None:
         """
         Initialize the statistics manager.
 
@@ -22,8 +22,8 @@ class StatisticsManager:
         self.all_hosts = all_hosts
 
     def calculate_statistics(
-        self, host_sections: Dict[str, Any], ssh_results: Dict[str, Dict[str, Any]]
-    ) -> Dict[str, Any]:
+        self, host_sections: dict[str, Any], ssh_results: dict[str, dict[str, Any]]
+    ) -> dict[str, Any]:
         """
         Calculate build statistics for use in header and footer.
 
@@ -62,7 +62,7 @@ class StatisticsManager:
         )
 
         # Debug logging for statistics
-        logging.debug(f"Statistics calculation:")
+        logging.debug("Statistics calculation:")
         logging.debug(f"  Visible hosts: {visible_hosts}")
         logging.debug(f"  All results: {list(ssh_results.keys())}")
         for hostname in visible_hosts:
@@ -88,7 +88,7 @@ class StatisticsManager:
             "processed_hosts": len(all_processed_hosts),
         }
 
-    def get_status_summary(self, stats: Dict[str, Any]) -> str:
+    def get_status_summary(self, stats: dict[str, Any]) -> str:
         """
         Generate a status summary string.
 
@@ -98,9 +98,12 @@ class StatisticsManager:
         Returns:
             Formatted status summary string
         """
-        return f"Global Status: {stats['active']} active, {stats['completed']} completed, {stats['failed']} failed"
+        return (
+            f"Global Status: {stats['active']} active, {stats['completed']} completed,"
+            f" {stats['failed']} failed"
+        )
 
-    def get_progress_summary(self, stats: Dict[str, Any]) -> str:
+    def get_progress_summary(self, stats: dict[str, Any]) -> str:
         """
         Generate a progress summary string.
 
@@ -110,11 +113,14 @@ class StatisticsManager:
         Returns:
             Formatted progress summary string
         """
-        return f"Visible Progress: {stats['overall_progress']:.1f}% ({stats['total_completed']}/{stats['total_hosts']})"
+        return (
+            f"Visible Progress: {stats['overall_progress']:.1f}%"
+            f" ({stats['total_completed']}/{stats['total_hosts']})"
+        )
 
     def get_host_status_breakdown(
-        self, ssh_results: Dict[str, Dict[str, Any]]
-    ) -> Dict[str, int]:
+        self, ssh_results: dict[str, dict[str, Any]]
+    ) -> dict[str, int]:
         """
         Get a breakdown of host statuses.
 
@@ -124,15 +130,15 @@ class StatisticsManager:
         Returns:
             Dictionary mapping status to count
         """
-        status_counts: Dict[str, int] = {}
+        status_counts: dict[str, int] = {}
         for result in ssh_results.values():
             status = result.get("status", "UNKNOWN")
             status_counts[status] = status_counts.get(status, 0) + 1
         return status_counts
 
     def get_visible_host_status_breakdown(
-        self, host_sections: Dict[str, Any], ssh_results: Dict[str, Dict[str, Any]]
-    ) -> Dict[str, int]:
+        self, host_sections: dict[str, Any], ssh_results: dict[str, dict[str, Any]]
+    ) -> dict[str, int]:
         """
         Get a breakdown of visible host statuses.
 
@@ -144,7 +150,7 @@ class StatisticsManager:
             Dictionary mapping status to count for visible hosts
         """
         visible_hosts = list(host_sections.keys())
-        status_counts: Dict[str, int] = {}
+        status_counts: dict[str, int] = {}
 
         for hostname in visible_hosts:
             if hostname in ssh_results:
@@ -155,7 +161,7 @@ class StatisticsManager:
 
         return status_counts
 
-    def is_build_complete(self, stats: Dict[str, Any]) -> bool:
+    def is_build_complete(self, stats: dict[str, Any]) -> bool:
         """
         Check if the build is complete.
 
@@ -167,7 +173,7 @@ class StatisticsManager:
         """
         return int(stats["total_completed"]) >= int(stats["total_hosts"])
 
-    def get_completion_percentage(self, stats: Dict[str, Any]) -> float:
+    def get_completion_percentage(self, stats: dict[str, Any]) -> float:
         """
         Get the completion percentage.
 
@@ -179,7 +185,7 @@ class StatisticsManager:
         """
         return float(stats["overall_progress"])
 
-    def get_remaining_hosts(self, stats: Dict[str, Any]) -> int:
+    def get_remaining_hosts(self, stats: dict[str, Any]) -> int:
         """
         Get the number of remaining hosts.
 
@@ -191,7 +197,7 @@ class StatisticsManager:
         """
         return int(stats["total_hosts"]) - int(stats["total_completed"])
 
-    def get_success_rate(self, stats: Dict[str, Any]) -> float:
+    def get_success_rate(self, stats: dict[str, Any]) -> float:
         """
         Get the success rate as a percentage.
 
@@ -205,7 +211,7 @@ class StatisticsManager:
             return 0.0
         return (int(stats["completed"]) / int(stats["total_completed"])) * 100
 
-    def get_failure_rate(self, stats: Dict[str, Any]) -> float:
+    def get_failure_rate(self, stats: dict[str, Any]) -> float:
         """
         Get the failure rate as a percentage.
 
@@ -220,8 +226,8 @@ class StatisticsManager:
         return (int(stats["failed"]) / int(stats["total_completed"])) * 100
 
     def get_detailed_statistics(
-        self, host_sections: Dict[str, Any], ssh_results: Dict[str, Dict[str, Any]]
-    ) -> Dict[str, Any]:
+        self, host_sections: dict[str, Any], ssh_results: dict[str, dict[str, Any]]
+    ) -> dict[str, Any]:
         """
         Get detailed statistics including breakdowns and rates.
 

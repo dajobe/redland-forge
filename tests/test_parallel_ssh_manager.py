@@ -7,8 +7,8 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from redland_forge.parallel_ssh_manager import ParallelSSHManager
 from redland_forge.config import Config
+from redland_forge.parallel_ssh_manager import ParallelSSHManager
 
 
 class TestParallelSSHManagerInitialization(unittest.TestCase):

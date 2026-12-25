@@ -4,6 +4,7 @@ Test the new config-based color system.
 """
 
 import unittest
+
 from redland_forge.color_manager import ColorManager
 
 

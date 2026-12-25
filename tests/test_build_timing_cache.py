@@ -2,12 +2,12 @@
 Unit tests for BuildTimingCache class.
 """
 
-import unittest
-import tempfile
-import os
 import json
+import os
+import tempfile
 import time
-from unittest.mock import patch, mock_open
+import unittest
+
 from redland_forge.build_timing_cache import BuildTimingCache, BuildTimingRecord
 
 

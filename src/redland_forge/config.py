@@ -6,7 +6,8 @@ A centralized configuration class for application settings.
 """
 
 import logging
-from typing import Dict, Any
+from typing import Any
+
 from .color_manager import ColorManager
 
 
@@ -83,7 +84,7 @@ class Config:
     LOG_FILE = "debug.log"
 
     @classmethod
-    def get_build_settings(cls) -> Dict[str, Any]:
+    def get_build_settings(cls) -> dict[str, Any]:
         """
         Get all build process settings.
 
@@ -97,7 +98,7 @@ class Config:
         }
 
     @classmethod
-    def get_ui_settings(cls) -> Dict[str, Any]:
+    def get_ui_settings(cls) -> dict[str, Any]:
         """
         Get all UI rendering settings.
 
@@ -108,7 +109,9 @@ class Config:
             "MIN_RENDER_INTERVAL_SECONDS": cls.MIN_RENDER_INTERVAL_SECONDS,
             "TIMER_UPDATE_INTERVAL_SECONDS": cls.TIMER_UPDATE_INTERVAL_SECONDS,
             "HOST_VISIBILITY_TIMEOUT_SECONDS": cls.HOST_VISIBILITY_TIMEOUT_SECONDS,
-            "HOST_VISIBILITY_TIMEOUT_WINDOW_SECONDS": cls.HOST_VISIBILITY_TIMEOUT_WINDOW_SECONDS,
+            "HOST_VISIBILITY_TIMEOUT_WINDOW_SECONDS": (
+                cls.HOST_VISIBILITY_TIMEOUT_WINDOW_SECONDS
+            ),
             "AUTO_EXIT_DELAY_SECONDS": cls.AUTO_EXIT_DELAY_SECONDS,
             "AUTO_EXIT_ENABLED": cls.AUTO_EXIT_ENABLED,
             "AUTO_EXIT_SHOW_COUNTDOWN": cls.AUTO_EXIT_SHOW_COUNTDOWN,
@@ -121,7 +124,7 @@ class Config:
         }
 
     @classmethod
-    def get_layout_settings(cls) -> Dict[str, Any]:
+    def get_layout_settings(cls) -> dict[str, Any]:
         """
         Get all terminal layout settings.
 
@@ -138,7 +141,7 @@ class Config:
         }
 
     @classmethod
-    def get_ssh_settings(cls) -> Dict[str, Any]:
+    def get_ssh_settings(cls) -> dict[str, Any]:
         """
         Get all SSH connection settings.
 
@@ -151,7 +154,7 @@ class Config:
         }
 
     @classmethod
-    def get_output_settings(cls) -> Dict[str, Any]:
+    def get_output_settings(cls) -> dict[str, Any]:
         """
         Get all output buffering settings.
 
@@ -165,7 +168,7 @@ class Config:
         }
 
     @classmethod
-    def get_logging_settings(cls) -> Dict[str, Any]:
+    def get_logging_settings(cls) -> dict[str, Any]:
         """
         Get all logging settings.
 
@@ -179,7 +182,7 @@ class Config:
         }
 
     @classmethod
-    def get_all_settings(cls) -> Dict[str, Any]:
+    def get_all_settings(cls) -> dict[str, Any]:
         """
         Get all configuration settings organized by category.
 

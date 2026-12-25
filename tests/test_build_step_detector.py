@@ -3,21 +3,21 @@
 Unit tests for BuildStep class and build step detection functions.
 """
 
-import unittest
 import re
+import unittest
 
 from redland_forge.build_step_detector import (
+    BUILD_STEPS,
     BuildStep,
+    add_custom_step,
     detect_build_step,
+    detect_failed_step,
+    detect_step_completion,
+    get_all_step_names,
     get_step_by_name,
     get_step_priority,
-    get_all_step_names,
-    add_custom_step,
     remove_step,
     reset_to_default_steps,
-    detect_step_completion,
-    detect_failed_step,
-    BUILD_STEPS,
 )
 
 

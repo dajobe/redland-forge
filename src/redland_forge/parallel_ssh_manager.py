@@ -9,24 +9,16 @@ import logging
 import os
 import threading
 import time
-from typing import Dict, List, Optional, Any, Tuple, Callable
+from collections.abc import Callable
+from typing import Any
 
-import paramiko
-
-from .config import Config
 from .color_manager import ColorManager
-from .host_section import Colors
-from .exception_handler import ExceptionHandler, ExceptionSeverity
+from .config import Config
+from .exception_handler import ExceptionHandler
 from .ssh_connection import (
+    BuildTimeoutError,
     SSHConnection,
     parse_hostname,
-    BuildRedlandError,
-    SSHConnectionError,
-    FileTransferError,
-    BuildExecutionError,
-    BuildTimeoutError,
-    TerminalError,
-    ConfigurationError,
 )
 
 
@@ -36,8 +28,8 @@ class ParallelSSHManager:
     def __init__(
         self,
         max_concurrent: int = 4,
-        bindings_languages: Optional[List[str]] = None,
-        failure_lines: Optional[int] = None,
+        bindings_languages: list[str] | None = None,
+        failure_lines: int | None = None,
     ) -> None:
         """
         Initialize the parallel SSH manager.
@@ -49,12 +41,12 @@ class ParallelSSHManager:
                 agent reports when a step fails; None keeps the agent default
         """
         self.max_concurrent = max_concurrent
-        self.active_connections: Dict[str, threading.Thread] = {}
-        self.connection_queue: List[Tuple[str, str]] = []
-        self.results: Dict[str, Dict[str, Any]] = {}
+        self.active_connections: dict[str, threading.Thread] = {}
+        self.connection_queue: list[tuple[str, str]] = []
+        self.results: dict[str, dict[str, Any]] = {}
         self.lock = threading.Lock()
-        self.build_script_path: Optional[str] = None
-        self.build_start_callback: Optional[Callable[[str], None]] = None
+        self.build_script_path: str | None = None
+        self.build_start_callback: Callable[[str], None] | None = None
         self.bindings_languages = bindings_languages
         self.failure_lines = failure_lines
 
@@ -99,9 +91,7 @@ class ParallelSSHManager:
         """
         self.build_script_path = script_path
 
-    def set_build_start_callback(
-        self, callback: Optional[Callable[[str], None]]
-    ) -> None:
+    def set_build_start_callback(self, callback: Callable[[str], None] | None) -> None:
         """
         Set callback function to be called when a build starts.
 
@@ -117,7 +107,8 @@ class ParallelSSHManager:
         ):
             hostname, tarball = self.connection_queue.pop(0)
             logging.debug(
-                f"Starting build for {hostname} (queue size: {len(self.connection_queue)})"
+                f"Starting build for {hostname} (queue size:"
+                f" {len(self.connection_queue)})"
             )
             self._start_build(hostname, tarball)
 
@@ -217,7 +208,7 @@ class ParallelSSHManager:
                 )
                 with self.lock:
                     self.results[hostname]["output"].append(
-                        f"⚠️  Using fallback directory resolution due to SFTP issue"
+                        "⚠️  Using fallback directory resolution due to SFTP issue"
                     )
                 exit_code, stdout, _ = ssh.execute_command("pwd")
                 remote_home_dir = stdout.strip() if exit_code == 0 else ""
@@ -333,7 +324,8 @@ class ParallelSSHManager:
                                     or "ceil, floor, round" in line
                                 ):
                                     logging.info(
-                                        f"Captured key line for {hostname}: '{line.strip()}'"
+                                        f"Captured key line for {hostname}:"
+                                        f" '{line.strip()}'"
                                     )
 
                     # Read stderr
@@ -342,7 +334,10 @@ class ParallelSSHManager:
                         if line:
                             with self.lock:
                                 # Use [STDERR] prefix like the original script, with color
-                                stderr_line = f"{ColorManager.get_ansi_color('BRIGHT_YELLOW')}[STDERR]{ColorManager.get_ansi_color('RESET')} {line.strip()}"
+                                stderr_line = (
+                                    f"{ColorManager.get_ansi_color('BRIGHT_YELLOW')}[STDERR]{ColorManager.get_ansi_color('RESET')}"
+                                    f" {line.strip()}"
+                                )
                                 logging.debug(f"Adding stderr line: {stderr_line}")
                                 self.results[hostname]["output"].append(stderr_line)
 
@@ -352,7 +347,8 @@ class ParallelSSHManager:
                                     or "ceil, floor, round" in line
                                 ):
                                     logging.info(
-                                        f"Captured key stderr line for {hostname}: '{line.strip()}'"
+                                        f"Captured key stderr line for {hostname}:"
+                                        f" '{line.strip()}'"
                                     )
 
                     time.sleep(0.1)  # Small delay to prevent busy waiting
@@ -381,7 +377,10 @@ class ParallelSSHManager:
                     for line in remaining_stderr.splitlines():
                         if line.strip():
                             with self.lock:
-                                stderr_line = f"{ColorManager.get_ansi_color('BRIGHT_YELLOW')}[STDERR]{ColorManager.get_ansi_color('RESET')} {line.strip()}"
+                                stderr_line = (
+                                    f"{ColorManager.get_ansi_color('BRIGHT_YELLOW')}[STDERR]{ColorManager.get_ansi_color('RESET')}"
+                                    f" {line.strip()}"
+                                )
                                 logging.debug(
                                     f"Adding remaining stderr line: {stderr_line}"
                                 )
@@ -394,7 +393,8 @@ class ParallelSSHManager:
                         success_msg = "✓ Build completed successfully"
                         self.results[hostname]["output"].append(success_msg)
                         logging.debug(
-                            f"Build completed successfully for {hostname}: {success_msg}"
+                            f"Build completed successfully for {hostname}:"
+                            f" {success_msg}"
                         )
                     elif exit_code == 255:
                         # SSH-specific error codes
@@ -451,7 +451,7 @@ class ParallelSSHManager:
                 if hostname in self.active_connections:
                     del self.active_connections[hostname]
 
-    def get_results(self) -> Dict[str, Dict[str, Any]]:
+    def get_results(self) -> dict[str, dict[str, Any]]:
         """
         Get the current build results.
 
@@ -460,7 +460,7 @@ class ParallelSSHManager:
         """
         return self.results
 
-    def get_active_connections(self) -> Dict[str, Any]:
+    def get_active_connections(self) -> dict[str, Any]:
         """
         Get the current active connections.
 
@@ -469,7 +469,7 @@ class ParallelSSHManager:
         """
         return self.active_connections
 
-    def get_connection_queue(self) -> List[tuple]:
+    def get_connection_queue(self) -> list[tuple]:
         """
         Get the current connection queue.
 
@@ -487,7 +487,7 @@ class ParallelSSHManager:
         """
         return len(self.active_connections) == 0 and len(self.connection_queue) == 0
 
-    def get_build_status_summary(self) -> Dict[str, int]:
+    def get_build_status_summary(self) -> dict[str, int]:
         """
         Get a summary of build statuses.
 

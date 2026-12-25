@@ -7,10 +7,11 @@ Manages progress display for ongoing builds using historical timing data.
 
 import logging
 import time
-from typing import Dict, Optional, Any, Callable
+from collections.abc import Callable
+from typing import Any
 
-from .text_formatter import format_duration
 from .build_timing_cache import BuildTimingCache
+from .text_formatter import format_duration
 
 
 class ProgressDisplayManager:
@@ -19,7 +20,7 @@ class ProgressDisplayManager:
     def __init__(
         self,
         timing_cache: BuildTimingCache,
-        cache_key_func: Optional[Callable[[str], str]] = None,
+        cache_key_func: Callable[[str], str] | None = None,
     ) -> None:
         """
         Initialize the progress display manager.
@@ -30,8 +31,8 @@ class ProgressDisplayManager:
         """
         self.timing_cache = timing_cache
         self.cache_key_func = cache_key_func or (lambda host: host)
-        self.build_start_times: Dict[str, float] = {}  # host_name -> start_time
-        self.build_steps: Dict[str, str] = {}  # host_name -> current_step
+        self.build_start_times: dict[str, float] = {}  # host_name -> start_time
+        self.build_steps: dict[str, str] = {}  # host_name -> current_step
         logging.debug("ProgressDisplayManager initialized")
 
     def start_build_tracking(self, host_name: str) -> None:
@@ -57,7 +58,7 @@ class ProgressDisplayManager:
             self.build_steps[host_name] = step
             logging.debug(f"Updated build step for {host_name}: {step}")
 
-    def get_progress_display(self, host_name: str) -> Optional[str]:
+    def get_progress_display(self, host_name: str) -> str | None:
         """
         Get progress display string for a host.
 
@@ -84,7 +85,7 @@ class ProgressDisplayManager:
 
         return None
 
-    def get_time_estimate(self, host_name: str) -> Optional[str]:
+    def get_time_estimate(self, host_name: str) -> str | None:
         """
         Get time estimate for remaining build time.
 
@@ -151,7 +152,7 @@ class ProgressDisplayManager:
 
         return None
 
-    def get_detailed_progress(self, host_name: str) -> Optional[str]:
+    def get_detailed_progress(self, host_name: str) -> str | None:
         """
         Get detailed progress information including step and estimates.
 
@@ -204,7 +205,7 @@ class ProgressDisplayManager:
         if host_name in self.build_steps:
             del self.build_steps[host_name]
 
-    def get_active_builds(self) -> Dict[str, Dict[str, Any]]:
+    def get_active_builds(self) -> dict[str, dict[str, Any]]:
         """
         Get information about all actively tracked builds.
 
@@ -228,7 +229,7 @@ class ProgressDisplayManager:
 
         return active_builds
 
-    def get_host_progress_info(self, host_name: str) -> Dict[str, Any]:
+    def get_host_progress_info(self, host_name: str) -> dict[str, Any]:
         """
         Get progress information for a specific host.
 

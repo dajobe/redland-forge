@@ -7,8 +7,8 @@ Provides consistent exception handling and user visibility across the applicatio
 
 import logging
 import traceback
-from typing import Optional, Dict, Any
 from enum import Enum
+from typing import Any
 
 
 class ExceptionSeverity(Enum):
@@ -16,8 +16,8 @@ class ExceptionSeverity(Enum):
 
     CRITICAL = "CRITICAL"  # Program-breaking errors that should terminate execution
     HIGH = "HIGH"  # Serious errors that affect functionality but allow continuation
-    MEDIUM = (
-        "MEDIUM"  # Errors that affect specific operations but don't break the program
+    MEDIUM = (  # Errors that affect specific operations but don't break the program
+        "MEDIUM"
     )
     LOW = "LOW"  # Minor errors that can be safely ignored or logged only
 
@@ -29,8 +29,8 @@ class BuildException(Exception):
         self,
         message: str,
         severity: ExceptionSeverity = ExceptionSeverity.MEDIUM,
-        user_message: Optional[str] = None,
-        details: Optional[Dict[str, Any]] = None,
+        user_message: str | None = None,
+        details: dict[str, Any] | None = None,
     ) -> None:
         super().__init__(message)
         self.severity = severity
@@ -45,10 +45,10 @@ class ExceptionHandler:
     def handle_exception(
         e: Exception,
         context: str = "",
-        hostname: Optional[str] = None,
+        hostname: str | None = None,
         show_user: bool = True,
         log_level: int = logging.ERROR,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Handle an exception with appropriate logging and user visibility.
 
@@ -174,7 +174,7 @@ class ExceptionHandler:
         return severity == ExceptionSeverity.CRITICAL
 
     @staticmethod
-    def format_exception_summary(results: Dict[str, Any]) -> str:
+    def format_exception_summary(results: dict[str, Any]) -> str:
         """Format exception results into a summary string for display."""
         severity_emoji = {
             ExceptionSeverity.CRITICAL: "🚨",

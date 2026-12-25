@@ -6,13 +6,12 @@ A utility module for detecting and managing build steps from output lines.
 """
 
 import re
-from typing import List, Optional, Tuple
 
 
 class BuildStep:
     """Represents a build step with its detection patterns."""
 
-    def __init__(self, name: str, patterns: List[str], priority: int = 0) -> None:
+    def __init__(self, name: str, patterns: list[str], priority: int = 0) -> None:
         """
         Initialize a build step.
 
@@ -98,7 +97,7 @@ BUILD_STEPS = [
 ]
 
 
-def detect_build_step(line: str, current_step: str) -> Optional[str]:
+def detect_build_step(line: str, current_step: str) -> str | None:
     """
     Detect the build step from a line of output.
 
@@ -129,7 +128,7 @@ def detect_build_step(line: str, current_step: str) -> Optional[str]:
     return best_match
 
 
-def detect_failed_step(output_lines: List[str]) -> Tuple[Optional[str], int]:
+def detect_failed_step(output_lines: list[str]) -> tuple[str | None, int]:
     """
     Work out which build step was running when a build stopped.
 
@@ -189,7 +188,7 @@ def detect_step_completion(line: str, current_step: str) -> bool:
     return False
 
 
-def get_step_by_name(name: str) -> Optional[BuildStep]:
+def get_step_by_name(name: str) -> BuildStep | None:
     """
     Get a build step by name.
 
@@ -219,7 +218,7 @@ def get_step_priority(name: str) -> int:
     return step.priority if step else -1
 
 
-def get_all_step_names() -> List[str]:
+def get_all_step_names() -> list[str]:
     """
     Get all build step names in priority order.
 
@@ -229,7 +228,7 @@ def get_all_step_names() -> List[str]:
     return [step.name for step in sorted(BUILD_STEPS, key=lambda s: s.priority)]
 
 
-def add_custom_step(name: str, patterns: List[str], priority: int) -> BuildStep:
+def add_custom_step(name: str, patterns: list[str], priority: int) -> BuildStep:
     """
     Add a custom build step.
 

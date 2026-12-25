@@ -6,9 +6,9 @@ Tests for BuildSummaryCollector class.
 import time
 import unittest
 from unittest.mock import patch
+
 from redland_forge.build_summary_collector import (
     BuildSummaryCollector,
-    BuildResult,
     is_failure_line,
     select_failure_lines,
 )

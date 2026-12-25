@@ -3,13 +3,12 @@
 Unit tests for HostSection class.
 """
 
-import unittest
-from unittest.mock import Mock, patch, MagicMock
 import time
+import unittest
+from unittest.mock import Mock, patch
 
-from redland_forge.host_section import HostSection, BorderRenderer
 from redland_forge.color_manager import ColorManager
-from redland_forge.config import Config
+from redland_forge.host_section import HostSection
 
 
 class TestHostSectionInitialization(unittest.TestCase):

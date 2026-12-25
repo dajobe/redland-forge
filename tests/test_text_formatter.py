@@ -5,7 +5,7 @@ Unit tests for text_formatter.py
 
 import unittest
 
-from redland_forge.text_formatter import visual_length, TextFormatter, format_duration
+from redland_forge.text_formatter import format_duration
 
 
 class TestFormatDuration(unittest.TestCase):

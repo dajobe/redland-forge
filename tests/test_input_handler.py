@@ -4,7 +4,7 @@ Tests for InputHandler module.
 """
 
 import unittest
-from unittest.mock import Mock, patch, MagicMock
+from unittest.mock import Mock, patch
 
 from redland_forge.input_handler import InputHandler, NavigationMode
 

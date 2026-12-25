@@ -8,7 +8,8 @@ and timeout-based host hiding/showing in the TUI.
 
 import logging
 import time
-from typing import Dict, List, Any, Optional, Callable
+from collections.abc import Callable
+from typing import Any
 
 from blessed import Terminal
 
@@ -24,8 +25,8 @@ class HostVisibilityManager:
         self,
         terminal: Terminal,
         layout_manager: LayoutManager,
-        all_hosts: List[str],
-        step_change_callback: Optional[Callable] = None,
+        all_hosts: list[str],
+        step_change_callback: Callable | None = None,
     ) -> None:
         """
         Initialize the host visibility manager.
@@ -40,13 +41,13 @@ class HostVisibilityManager:
         self.layout_manager = layout_manager
         self.all_hosts = all_hosts
         self.step_change_callback = step_change_callback
-        self.host_sections: Dict[str, HostSection] = {}
+        self.host_sections: dict[str, HostSection] = {}
 
     def update_host_visibility(
         self,
-        ssh_results: Dict[str, Dict[str, Any]],
-        connection_queue: List[tuple],
-        active_connections: Dict[str, Any],
+        ssh_results: dict[str, dict[str, Any]],
+        connection_queue: list[tuple],
+        active_connections: dict[str, Any],
     ) -> None:
         """
         Update which hosts are visible based on completion status and screen space.
@@ -87,8 +88,8 @@ class HostVisibilityManager:
 
     def _hide_completed_hosts(
         self,
-        active_hosts: List[str],
-        ssh_results: Dict[str, Dict[str, Any]],
+        active_hosts: list[str],
+        ssh_results: dict[str, dict[str, Any]],
         current_time: float,
     ) -> None:
         """
@@ -112,15 +113,19 @@ class HostVisibilityManager:
                     and self.host_sections[host].completion_time is not None
                 ):
                     completion_time = self.host_sections[host].completion_time
-                    assert completion_time is not None  # Help mypy understand this can't be None
+                    assert (
+                        completion_time is not None
+                    )  # Help mypy understand this can't be None
                     time_since_completion = current_time - completion_time
                     logging.debug(
-                        f"Host {host} completed {time_since_completion:.1f}s ago (timeout: {Config.HOST_VISIBILITY_TIMEOUT_SECONDS}s)"
+                        f"Host {host} completed {time_since_completion:.1f}s ago"
+                        f" (timeout: {Config.HOST_VISIBILITY_TIMEOUT_SECONDS}s)"
                     )
                     if time_since_completion > Config.HOST_VISIBILITY_TIMEOUT_SECONDS:
                         completed_hosts_to_hide.append(host)
                         logging.debug(
-                            f"Marking {host} for hiding after {time_since_completion:.1f}s"
+                            f"Marking {host} for hiding after"
+                            f" {time_since_completion:.1f}s"
                         )
                 else:
                     # Mark the completion time if not already set
@@ -133,14 +138,15 @@ class HostVisibilityManager:
         for host in completed_hosts_to_hide:
             del self.host_sections[host]
             logging.debug(
-                f"Hiding completed host {host} after {Config.HOST_VISIBILITY_TIMEOUT_SECONDS}s timeout"
+                f"Hiding completed host {host} after"
+                f" {Config.HOST_VISIBILITY_TIMEOUT_SECONDS}s timeout"
             )
 
     def _show_new_hosts(
         self,
-        ssh_results: Dict[str, Dict[str, Any]],
-        connection_queue: List[tuple],
-        active_connections: Dict[str, Any],
+        ssh_results: dict[str, dict[str, Any]],
+        connection_queue: list[tuple],
+        active_connections: dict[str, Any],
         current_time: float,
     ) -> None:
         """
@@ -165,7 +171,8 @@ class HostVisibilityManager:
                 ]:
                     invisible_hosts.append(host)
                     logging.debug(
-                        f"Found active host {host} (status: {ssh_results[host]['status']}) that should be made visible"
+                        f"Found active host {host} (status:"
+                        f" {ssh_results[host]['status']}) that should be made visible"
                     )
                 # Check if host is in queue but not yet started (not in results)
                 elif host not in ssh_results:
@@ -180,15 +187,18 @@ class HostVisibilityManager:
                     elif host in active_connections:
                         invisible_hosts.append(host)
                         logging.debug(
-                            f"Found active connection host {host} that should be made visible"
+                            f"Found active connection host {host} that should be made"
+                            " visible"
                         )
                     else:
                         logging.debug(
-                            f"Host {host} not in results, queue, or active_connections - may be completed"
+                            f"Host {host} not in results, queue, or active_connections"
+                            " - may be completed"
                         )
 
         logging.debug(
-            f"Found {len(invisible_hosts)} invisible hosts that should be shown: {invisible_hosts}"
+            f"Found {len(invisible_hosts)} invisible hosts that should be shown:"
+            f" {invisible_hosts}"
         )
 
         # Show new hosts if there's space
@@ -207,7 +217,8 @@ class HostVisibilityManager:
                             "output": [],
                         }
                         logging.debug(
-                            f"Initialized active connection host {host} with CONNECTING status"
+                            f"Initialized active connection host {host} with CONNECTING"
+                            " status"
                         )
                     else:
                         # Host is in queue - initialize with IDLE status
@@ -265,13 +276,16 @@ class HostVisibilityManager:
                 slot_index += 1  # Try next slot
 
         logging.debug(
-            f"Adding host {host}: slot_index={slot_index}, start_y={start_y}, current_host_sections={list(self.host_sections.keys())}"
+            f"Adding host {host}: slot_index={slot_index}, start_y={start_y},"
+            f" current_host_sections={list(self.host_sections.keys())}"
         )
 
         # Check if this would render outside bounds
         if start_y + section_height > self.term.height - Config.FOOTER_HEIGHT:
             logging.debug(
-                f"Skipping host {host} - would render outside bounds (start_y={start_y}, height={section_height}, term_height={self.term.height})"
+                f"Skipping host {host} - would render outside bounds"
+                f" (start_y={start_y}, height={section_height},"
+                f" term_height={self.term.height})"
             )
             return
 
@@ -280,7 +294,9 @@ class HostVisibilityManager:
             host, start_y, section_height, self.step_change_callback
         )
         logging.debug(
-            f"Created host section for {host}: start_y={start_y}, height={section_height}, end_y={start_y + section_height}, callback={self.step_change_callback is not None}"
+            f"Created host section for {host}: start_y={start_y},"
+            f" height={section_height}, end_y={start_y + section_height},"
+            f" callback={self.step_change_callback is not None}"
         )
 
     def _get_max_visible_hosts(self) -> int:
@@ -292,7 +308,7 @@ class HostVisibilityManager:
         """
         return self.layout_manager.get_max_visible_hosts()
 
-    def get_host_sections(self) -> Dict[str, HostSection]:
+    def get_host_sections(self) -> dict[str, HostSection]:
         """
         Get the current host sections.
 
@@ -301,7 +317,7 @@ class HostVisibilityManager:
         """
         return self.host_sections
 
-    def get_visible_hosts(self) -> List[str]:
+    def get_visible_hosts(self) -> list[str]:
         """
         Get list of currently visible hosts.
 
@@ -322,7 +338,7 @@ class HostVisibilityManager:
         """
         return host in self.host_sections
 
-    def get_host_section(self, host: str) -> Optional[HostSection]:
+    def get_host_section(self, host: str) -> HostSection | None:
         """
         Get the host section for a specific host.
 
