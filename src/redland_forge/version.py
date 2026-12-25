@@ -6,20 +6,14 @@ For production, it uses importlib.metadata to read from installed package.
 For development, it prioritizes reading pyproject.toml directly.
 """
 
-import sys
+import tomllib
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 
 def _read_pyproject_version() -> str:
     """Read version directly from pyproject.toml."""
     try:
-        # Try tomllib first (Python 3.11+)
-        try:
-            import tomllib
-        except ImportError:
-            # Fallback to tomli for Python 3.9-3.10
-            import tomli as tomllib
-
         pyproject_path = Path(__file__).parent.parent.parent / "pyproject.toml"
         with open(pyproject_path, "rb") as f:
             data = tomllib.load(f)
@@ -56,16 +50,9 @@ if _is_development_mode():
 else:
     # In production, try importlib.metadata first
     try:
-        from importlib.metadata import version, PackageNotFoundError
-
-        try:
-            __version__ = version("redland-forge")
-        except PackageNotFoundError:
-            # Package not installed, fall back to pyproject.toml
-            __version__ = _read_pyproject_version()
-
-    except ImportError:
-        # Python < 3.8, fall back to pyproject.toml parsing
+        __version__ = version("redland-forge")
+    except PackageNotFoundError:
+        # Package not installed, fall back to pyproject.toml
         __version__ = _read_pyproject_version()
 
 

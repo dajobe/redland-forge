@@ -13,8 +13,8 @@ Versioning](https://semver.org/spec/v2.0.0.html).
 - Updated the minimum paramiko version from 3.3.1 to 5.1.0 and added a minimum
   cryptography version of 48.0.0. paramiko 5 removed SHA-1 key exchange and
   SHA-1 RSA signatures, so hosts that offer nothing newer can no longer be used.
-- Updated minimum Python requirement from 3.9 to 3.9.2, because cryptography
-  does not support 3.9.0 and 3.9.1.
+- Updated minimum Python requirement from 3.9 to 3.11. This applies to the
+  machine running Redland Forge, not to the build hosts.
 - SSH protocol errors now include the underlying reason, such as "no acceptable
   kex algorithm", instead of only "SSH protocol error".
 

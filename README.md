@@ -219,7 +219,7 @@ infrastructure, see the **[Testing Guide](testing.md)**.
 
 ## Dependencies
 
-- Python 3.6+
+- Python 3.11+
 - blessed (terminal UI)
 - paramiko (SSH connections)
 

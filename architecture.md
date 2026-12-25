@@ -105,39 +105,29 @@ redland-forge/
 
 ### Python Version Requirements
 
-Redland Forge requires **Python 3.7+** as the minimum supported version. This
-requirement is driven by the following technical considerations:
+Redland Forge requires **Python 3.11+** as the minimum supported version. This
+applies to the machine running Redland Forge; the build agent runs under the
+`python3` of each remote host.
 
-#### **Python 3.7+ Features Used**
+#### **Python Features Used**
 
 - **Dataclasses** (`@dataclass` decorator): Used extensively for structured data
   representation
   - `BuildResult` class in `src/build_summary_collector.py`
   - `CacheEntry` class in `src/build_timing_cache.py`
   - Provides clean, type-safe data structures without boilerplate
-
-#### **Python 3.6+ Features (Also Compatible)**
-
 - **f-strings**: Used throughout the codebase for string formatting
 - **Type Hints**: Comprehensive type annotations using `typing` module
 - **Dictionary Ordering**: Relied upon for consistent behavior
 - **Pathlib**: Modern path handling in `src/version.py`
-
-#### **Version Compatibility Analysis**
-
-- **Python 3.6**: Would require converting dataclasses to regular classes
-  (significant refactoring)
-- **Python 3.7**: Optimal balance of modern features and wide adoption
-- **Python 3.8+**: Supported but not required (importlib.metadata has fallback)
-- **Python 3.11+**: tomllib usage has fallback to tomli for older versions
+- **tomllib**: Reads the version from `pyproject.toml` (new in Python 3.11)
 
 #### **Dependency Compatibility**
 
-- **paramiko>=5.1.0**: SSH/SFTP client library (requires Python 3.9+)
+- **paramiko>=5.1.0**: SSH/SFTP client library
 - **cryptography>=48.0.0**: Used by paramiko; first version whose OpenSSL-based
   wheels provide ML-KEM for post-quantum key exchange
-- **blessed>=1.20.0**: Terminal UI library (Python 3.6+ compatible)
-- **tomli**: TOML parsing fallback for Python < 3.11 (Python 3.6+ compatible)
+- **blessed>=1.20.0**: Terminal UI library
 
 ### **Key Technology Choices**
 
@@ -150,8 +140,7 @@ requirement is driven by the following technical considerations:
 
 #### **Development Tools**
 
-- **MyPy**: Static type checking with Python 3.9+ requirement (separate from
-  runtime)
+- **MyPy**: Static type checking
 - **Black**: Code formatting for consistent style
 - **Flake8**: Linting and code quality checks
 
@@ -286,8 +275,7 @@ requirement is driven by the following technical considerations:
 - **`src/version.py`** - Version management and compatibility
   - Provides single source of truth for version information
   - Handles development vs production environment detection
-  - Manages TOML parsing with fallbacks for different Python versions
-  - Supports importlib.metadata with graceful degradation
+  - Reads installed package metadata, falling back to `pyproject.toml`
 
 #### Configuration
 

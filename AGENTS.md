@@ -169,7 +169,7 @@ uv run redland-forge --help
 
 ### Key Technologies
 
-- **Python 3.6+** with modern features (type hints, f-strings, dataclasses)
+- **Python 3.11+** with modern features (type hints, f-strings, dataclasses)
 - **blessed>=1.20.0** for terminal UI and cross-platform input handling
 - **paramiko>=5.1.0** for SSH/SFTP connections
 - **pytest** for testing with 408+ unit tests covering all major components

@@ -48,9 +48,8 @@ in the Redland Forge project.
 
 #### **Python Ecosystem**
 
-- **Python 3.8+**: Core language with modern features (type hints, f-strings,
+- **Python 3.11+**: Core language with modern features (type hints, f-strings,
   dataclasses)
-- **Minimum Python 3.8** required for blessed>=1.20.0 compatibility
 - **Blessed**: Terminal user interface library for cross-platform terminal
   handling
 - **Paramiko**: SSH/SFTP client library for secure remote connections

@@ -106,10 +106,11 @@ def test_failure_lines_rejects_non_integer() -> None:
 def test_main_passes_failure_lines_to_build_tui(tmp_path: Path) -> None:
     """The parsed --failure-lines value is handed to BuildTUI."""
     argv = ["redland-forge", "redland-1.0.tar.gz", "user@host", "--failure-lines", "3"]
-    with patch("sys.argv", argv), patch(
-        "redland_forge.app.BuildTUI"
-    ) as mock_tui, patch("redland_forge.app.logging.basicConfig"), patch(
-        "redland_forge.app.set_color_mode"
+    with (
+        patch("sys.argv", argv),
+        patch("redland_forge.app.BuildTUI") as mock_tui,
+        patch("redland_forge.app.logging.basicConfig"),
+        patch("redland_forge.app.set_color_mode"),
     ):
         assert _main_impl() == 0
 
@@ -134,12 +135,14 @@ def test_build_tui_uses_config_default_when_failure_lines_not_given() -> None:
             "BuildSummaryCollector",
         ]
     }
-    with patch.multiple("redland_forge.app", **mocked), patch(
-        "redland_forge.app.get_build_agent_script_path", return_value="/x/agent.py"
-    ), patch("redland_forge.app.os.path.exists", return_value=True), patch(
-        "redland_forge.app.os.path.isfile", return_value=True
-    ), patch.object(
-        BuildTUI, "setup_layout"
+    with (
+        patch.multiple("redland_forge.app", **mocked),
+        patch(
+            "redland_forge.app.get_build_agent_script_path", return_value="/x/agent.py"
+        ),
+        patch("redland_forge.app.os.path.exists", return_value=True),
+        patch("redland_forge.app.os.path.isfile", return_value=True),
+        patch.object(BuildTUI, "setup_layout"),
     ):
         BuildTUI(["user@host"], "redland-1.0.tar.gz", cache_enabled=False)
         collector = mocked["BuildSummaryCollector"]
