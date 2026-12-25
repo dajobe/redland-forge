@@ -138,7 +138,7 @@ class SSHConnection:
 
         except paramiko.AuthenticationException as e:
             logging.error(f"Authentication failed for {self.hostname}: {e}")
-            raise SSHConnectionError(self.hostname, "Authentication failed", e)
+            raise SSHConnectionError(self.hostname, "Authentication failed", e) from e
         except paramiko.SSHException as e:
             logging.error(f"SSH error for {self.hostname}: {e}")
             # The reason can quote text sent by the server, so replace control
@@ -147,13 +147,15 @@ class SSHConnection:
             message = "SSH protocol error"
             if reason:
                 message += f": {reason}"
-            raise SSHConnectionError(self.hostname, message, e)
+            raise SSHConnectionError(self.hostname, message, e) from e
         except TimeoutError as e:
             logging.error(f"Connection timeout for {self.hostname}: {e}")
-            raise SSHConnectionError(self.hostname, "Connection timeout", e)
+            raise SSHConnectionError(self.hostname, "Connection timeout", e) from e
         except Exception as e:
             logging.error(f"Failed to connect to {self.hostname}: {e}")
-            raise SSHConnectionError(self.hostname, f"Connection failed: {str(e)}", e)
+            raise SSHConnectionError(
+                self.hostname, f"Connection failed: {str(e)}", e
+            ) from e
 
     def get_effective_username(self) -> str | None:
         """
@@ -175,7 +177,7 @@ class SSHConnection:
             if transport:
                 username = transport.get_username()
                 return username if username is not None else None
-        except:
+        except Exception:
             pass
 
         return None
@@ -185,7 +187,8 @@ class SSHConnection:
         Get the effective connection string in user@hostname format.
 
         Returns:
-            Connection string in user@hostname format, or just hostname if username unavailable
+            Connection string in user@hostname format, or just hostname if username
+            unavailable
         """
         effective_username = self.get_effective_username()
         if effective_username:
@@ -253,15 +256,15 @@ class SSHConnection:
                 local_path,
                 remote_path,
                 f"Local file not found: {str(e)}",
-            )
+            ) from e
         except PermissionError as e:
             raise FileTransferError(
                 self.hostname, local_path, remote_path, f"Permission denied: {str(e)}"
-            )
+            ) from e
         except Exception as e:
             raise FileTransferError(
                 self.hostname, local_path, remote_path, f"Transfer failed: {str(e)}"
-            )
+            ) from e
 
     def close(self) -> None:
         """Close SSH connection."""

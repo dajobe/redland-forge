@@ -318,7 +318,7 @@ class TestInputHandlerNavigationModes(unittest.TestCase):
 
                 # Test 'q' key
                 mock_key = Mock()
-                mock_key.__eq__ = Mock(side_effect=lambda x: x == "q")
+                mock_key.__eq__ = Mock(side_effect=lambda x: x == "q")  # type: ignore[method-assign]
                 mock_inkey = Mock(return_value=mock_key)
                 mock_cbreak = Mock()
                 mock_cbreak.__enter__ = Mock(return_value=None)
@@ -409,7 +409,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         """Test input handling for quit key."""
         mock_key = Mock()
         # Make the key behave like a string when compared
-        mock_key.__eq__ = Mock(side_effect=lambda x: x == "q")
+        mock_key.__eq__ = Mock(side_effect=lambda x: x == "q")  # type: ignore[method-assign]
         mock_inkey = Mock(return_value=mock_key)
         mock_cbreak = Mock()
         mock_cbreak.__enter__ = Mock(return_value=None)
@@ -418,7 +418,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         self.mock_terminal.cbreak.return_value = mock_cbreak
         self.mock_terminal.inkey = mock_inkey
 
-        with patch("redland_forge.input_handler.logging") as mock_logging:
+        with patch("redland_forge.input_handler.logging"):
             self.handler.handle_input(
                 self.mock_on_quit,
                 self.mock_on_navigate_up,
@@ -433,7 +433,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         """Test input handling for help key."""
         mock_key = Mock()
         # Make the key behave like a string when compared
-        mock_key.__eq__ = Mock(side_effect=lambda x: x == "h")
+        mock_key.__eq__ = Mock(side_effect=lambda x: x == "h")  # type: ignore[method-assign]
         mock_inkey = Mock(return_value=mock_key)
         mock_cbreak = Mock()
         mock_cbreak.__enter__ = Mock(return_value=None)
@@ -442,7 +442,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         self.mock_terminal.cbreak.return_value = mock_cbreak
         self.mock_terminal.inkey = mock_inkey
 
-        with patch("redland_forge.input_handler.logging") as mock_logging:
+        with patch("redland_forge.input_handler.logging"):
             self.handler.handle_input(
                 self.mock_on_quit,
                 self.mock_on_navigate_up,
@@ -457,7 +457,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         """Test input handling for question mark help key."""
         mock_key = Mock()
         # Make the key behave like a string when compared
-        mock_key.__eq__ = Mock(side_effect=lambda x: x == "?")
+        mock_key.__eq__ = Mock(side_effect=lambda x: x == "?")  # type: ignore[method-assign]
         mock_inkey = Mock(return_value=mock_key)
         mock_cbreak = Mock()
         mock_cbreak.__enter__ = Mock(return_value=None)
@@ -466,7 +466,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         self.mock_terminal.cbreak.return_value = mock_cbreak
         self.mock_terminal.inkey = mock_inkey
 
-        with patch("redland_forge.input_handler.logging") as mock_logging:
+        with patch("redland_forge.input_handler.logging"):
             self.handler.handle_input(
                 self.mock_on_quit,
                 self.mock_on_navigate_up,
@@ -489,7 +489,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         self.mock_terminal.cbreak.return_value = mock_cbreak
         self.mock_terminal.inkey = mock_inkey
 
-        with patch("redland_forge.input_handler.logging") as mock_logging:
+        with patch("redland_forge.input_handler.logging"):
             self.handler.handle_input(
                 self.mock_on_quit,
                 self.mock_on_navigate_up,
@@ -512,7 +512,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         self.mock_terminal.cbreak.return_value = mock_cbreak
         self.mock_terminal.inkey = mock_inkey
 
-        with patch("redland_forge.input_handler.logging") as mock_logging:
+        with patch("redland_forge.input_handler.logging"):
             self.handler.handle_input(
                 self.mock_on_quit,
                 self.mock_on_navigate_up,
@@ -527,7 +527,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         """Test input handling for unknown key."""
         mock_key = Mock()
         # Make the key behave like a string when compared, but not match any known keys
-        mock_key.__eq__ = Mock(side_effect=lambda x: x == "x")
+        mock_key.__eq__ = Mock(side_effect=lambda x: x == "x")  # type: ignore[method-assign]
         mock_inkey = Mock(return_value=mock_key)
         mock_cbreak = Mock()
         mock_cbreak.__enter__ = Mock(return_value=None)
@@ -600,7 +600,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         self.mock_terminal.cbreak.return_value = mock_cbreak
         self.mock_terminal.inkey = mock_inkey
 
-        with patch("redland_forge.input_handler.logging") as mock_logging:
+        with patch("redland_forge.input_handler.logging"):
             self.handler.handle_input(
                 self.mock_on_quit,
                 self.mock_on_navigate_up,
@@ -632,7 +632,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         self.mock_terminal.cbreak.return_value = mock_cbreak
         self.mock_terminal.inkey = mock_inkey
 
-        with patch("redland_forge.input_handler.logging") as mock_logging:
+        with patch("redland_forge.input_handler.logging"):
             self.handler.handle_input(
                 self.mock_on_quit,
                 self.mock_on_navigate_up,
@@ -664,7 +664,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         self.mock_terminal.cbreak.return_value = mock_cbreak
         self.mock_terminal.inkey = mock_inkey
 
-        with patch("redland_forge.input_handler.logging") as mock_logging:
+        with patch("redland_forge.input_handler.logging"):
             self.handler.handle_input(
                 self.mock_on_quit,
                 self.mock_on_navigate_up,
@@ -699,7 +699,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         self.mock_terminal.cbreak.return_value = mock_cbreak
         self.mock_terminal.inkey = mock_inkey
 
-        with patch("redland_forge.input_handler.logging") as mock_logging:
+        with patch("redland_forge.input_handler.logging"):
             self.handler.handle_input(
                 self.mock_on_quit,
                 self.mock_on_navigate_up,
@@ -723,7 +723,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         """Test input handling for tab key."""
         mock_key = Mock()
         # Tab key is "\t"
-        mock_key.__eq__ = Mock(side_effect=lambda x: x == "\t")
+        mock_key.__eq__ = Mock(side_effect=lambda x: x == "\t")  # type: ignore[method-assign]
         mock_inkey = Mock(return_value=mock_key)
         mock_cbreak = Mock()
         mock_cbreak.__enter__ = Mock(return_value=None)
@@ -732,7 +732,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         self.mock_terminal.cbreak.return_value = mock_cbreak
         self.mock_terminal.inkey = mock_inkey
 
-        with patch("redland_forge.input_handler.logging") as mock_logging:
+        with patch("redland_forge.input_handler.logging"):
             self.handler.handle_input(
                 self.mock_on_quit,
                 self.mock_on_navigate_up,
@@ -767,7 +767,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         self.mock_terminal.cbreak.return_value = mock_cbreak
         self.mock_terminal.inkey = mock_inkey
 
-        with patch("redland_forge.input_handler.logging") as mock_logging:
+        with patch("redland_forge.input_handler.logging"):
             self.handler.handle_input(
                 self.mock_on_quit,
                 self.mock_on_navigate_up,
@@ -802,7 +802,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         self.mock_terminal.cbreak.return_value = mock_cbreak
         self.mock_terminal.inkey = mock_inkey
 
-        with patch("redland_forge.input_handler.logging") as mock_logging:
+        with patch("redland_forge.input_handler.logging"):
             self.handler.handle_input(
                 self.mock_on_quit,
                 self.mock_on_navigate_up,
@@ -837,7 +837,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         self.mock_terminal.cbreak.return_value = mock_cbreak
         self.mock_terminal.inkey = mock_inkey
 
-        with patch("redland_forge.input_handler.logging") as mock_logging:
+        with patch("redland_forge.input_handler.logging"):
             self.handler.handle_input(
                 self.mock_on_quit,
                 self.mock_on_navigate_up,
@@ -872,7 +872,7 @@ class TestInputHandlerInputProcessing(unittest.TestCase):
         self.mock_terminal.cbreak.return_value = mock_cbreak
         self.mock_terminal.inkey = mock_inkey
 
-        with patch("redland_forge.input_handler.logging") as mock_logging:
+        with patch("redland_forge.input_handler.logging"):
             self.handler.handle_input(
                 self.mock_on_quit,
                 self.mock_on_navigate_up,

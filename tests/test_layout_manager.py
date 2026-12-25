@@ -261,7 +261,7 @@ class TestLayoutManagerHostSectionManagement(unittest.TestCase):
         self.manager.add_host_section("host1", 5, 10)
 
         section = self.manager.get_host_section("host1")
-        self.assertIsNotNone(section)
+        assert section is not None
         self.assertEqual(section.start_y, 5)
         self.assertEqual(section.height, 10)
 
@@ -479,9 +479,11 @@ class TestLayoutManagerResize(unittest.TestCase):
         # Resize layout
         new_sections = self.manager.resize_layout()
 
-        # Should have recalculated sections (may be same number but different positions/sizes)
+        # Should have recalculated sections (may be same number but different
+        # positions/sizes)
         self.assertIsInstance(new_sections, dict)
-        # Verify that the sections were recalculated by checking the new sections are different
+        # Verify that the sections were recalculated by checking the new sections are
+        # different
         self.assertNotEqual(len(new_sections), 0)  # Should have some sections
 
 

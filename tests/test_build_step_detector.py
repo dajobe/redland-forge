@@ -263,7 +263,7 @@ class TestBuildStepUtilities(unittest.TestCase):
     def test_get_step_by_name(self):
         """Test get_step_by_name function."""
         step = get_step_by_name("starting")
-        self.assertIsNotNone(step)
+        assert step is not None
         self.assertEqual(step.name, "starting")
         self.assertEqual(step.priority, 1)
 
@@ -312,7 +312,7 @@ class TestBuildStepUtilities(unittest.TestCase):
 
         # Verify it was added to BUILD_STEPS
         found_step = get_step_by_name("custom")
-        self.assertIsNotNone(found_step)
+        assert found_step is not None
         self.assertEqual(found_step.priority, 10)
 
         # Verify it can be detected

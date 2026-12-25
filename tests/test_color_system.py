@@ -93,7 +93,7 @@ class TestColorSystem(unittest.TestCase):
     def test_status_colors_consistency(self):
         """Test that status colors are consistent."""
         # All status colors should map to valid ANSI colors
-        for status, color_name in ColorManager.STATUS_COLORS.items():
+        for color_name in ColorManager.STATUS_COLORS.values():
             self.assertIn(color_name, ColorManager.ANSI_COLORS)
             ansi_code = ColorManager.get_ansi_color(color_name)
             self.assertTrue(ansi_code.startswith("\033["))

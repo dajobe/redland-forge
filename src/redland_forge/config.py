@@ -245,10 +245,7 @@ class Config:
                 return False
 
             # Validate status mappings
-            if not ColorManager.STATUS_COLORS or not ColorManager.STATUS_SYMBOLS:
-                return False
-
-            return True
+            return bool(ColorManager.STATUS_COLORS and ColorManager.STATUS_SYMBOLS)
 
         except Exception:
             return False

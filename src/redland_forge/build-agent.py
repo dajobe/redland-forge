@@ -88,12 +88,8 @@ def supports_color() -> bool:
     if term in ("xterm", "xterm-256color", "screen", "screen-256color", "linux"):
         return True
 
-    # Check for common platforms
-    platform = sys.platform
-    if platform in ("linux", "darwin"):  # Linux and macOS
-        return True
-
-    return False
+    # Check for common platforms: Linux and macOS
+    return sys.platform in ("linux", "darwin")
 
 
 def colorize(text: str, color: str) -> str:

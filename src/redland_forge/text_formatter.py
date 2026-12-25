@@ -11,7 +11,8 @@ import unicodedata
 
 def visual_length(text: str) -> int:
     """
-    Calculate the visual length of text, excluding ANSI escape codes and accounting for wide characters.
+    Calculate the visual length of text, excluding ANSI escape codes and accounting
+    for wide characters.
 
     Args:
         text: Text to measure (may contain ANSI color codes)

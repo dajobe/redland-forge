@@ -114,7 +114,8 @@ class ProgressDisplayManager:
             # Extract is usually quick, estimate 5 seconds
             remaining = 5.0
         elif current_step == "configure":
-            # For configure step: remaining = make + make_check + remaining configure time
+            # For configure step: remaining = make + make_check + remaining
+            # configure time
             configure_avg = avg_times.get("configure", 0)
             remaining = avg_times.get("make", 0) + avg_times.get("make_check", 0)
             if elapsed_time < configure_avg:

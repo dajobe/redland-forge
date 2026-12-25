@@ -120,10 +120,9 @@ def detect_build_step(line: str, current_step: str) -> str | None:
             current_priority = next(
                 (s.priority for s in BUILD_STEPS if s.name == current_step), -1
             )
-            if step.priority > current_priority:
-                if step.priority > best_priority:
-                    best_match = step.name
-                    best_priority = step.priority
+            if step.priority > max(current_priority, best_priority):
+                best_match = step.name
+                best_priority = step.priority
 
     return best_match
 
@@ -179,13 +178,11 @@ def detect_step_completion(line: str, current_step: str) -> bool:
         completion_indicators = ["succeeded", "completed", "finished", "done"]
         return any(indicator in line.lower() for indicator in completion_indicators)
 
-    # Special handling for extract step completion
-    if current_step == "extract":
-        # Extract step completes when we see configure-related output
-        if "Running configure" in line or "configure succeeded" in line:
-            return True
-
-    return False
+    # Special handling for extract step completion: it completes when we see
+    # configure-related output
+    return current_step == "extract" and (
+        "Running configure" in line or "configure succeeded" in line
+    )
 
 
 def get_step_by_name(name: str) -> BuildStep | None:

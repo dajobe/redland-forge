@@ -184,6 +184,7 @@ class TestProgressDisplayManager(unittest.TestCase):
         self.mock_timing_cache.get_host_statistics.return_value = mock_stats
 
         result = self.progress_manager.get_detailed_progress(host_name)
+        assert result is not None
 
         # Should contain step, progress, ETA, and elapsed time
         self.assertIn("Step: configure", result)
@@ -202,6 +203,7 @@ class TestProgressDisplayManager(unittest.TestCase):
         self.mock_timing_cache.get_host_statistics.return_value = None
 
         result = self.progress_manager.get_detailed_progress(host_name)
+        assert result is not None
 
         # Should only contain step and elapsed time
         self.assertIn("Step: configure", result)

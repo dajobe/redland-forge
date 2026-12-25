@@ -40,7 +40,8 @@ class BuildTimingCache:
         Initialize the build timing cache.
 
         Args:
-            cache_file_path: Path to cache file relative to ~ (default: Config.TIMING_CACHE_FILE)
+            cache_file_path: Path to cache file relative to ~
+                (default: Config.TIMING_CACHE_FILE)
             retention_days: Number of days to retain timing data (default: 30)
             keep_builds: Number of recent builds to keep globally (default: 5)
         """
@@ -270,7 +271,8 @@ class BuildTimingCache:
             host_name: Name of the host
             configure_time: Time taken for configure step in seconds (from remote host)
             make_time: Time taken for make step in seconds (from remote host)
-            make_check_time: Time taken for make check step in seconds (from remote host)
+            make_check_time: Time taken for make check step in seconds (from
+                remote host)
             total_time: Total build time in seconds (from remote host)
             success: Whether the build was successful
         """
@@ -338,7 +340,8 @@ class BuildTimingCache:
 
         Args:
             host_name: Name of the host
-            current_step: Current build step ('extract', 'configure', 'make', 'check', 'install', 'completed')
+            current_step: Current build step ('extract', 'configure', 'make',
+                'check', 'install', 'completed')
             elapsed_time: Time elapsed since build start in seconds
 
         Returns:
@@ -351,7 +354,8 @@ class BuildTimingCache:
         avg_times = host_data["average_times"]
 
         if current_step == "extract":
-            # Extract step: progress based on typical extract time (usually 2-10 seconds)
+            # Extract step: progress based on typical extract time (usually 2-10
+            # seconds)
             # Use a reasonable estimate that accounts for network/tar extraction time
             extract_time = 8.0  # More realistic estimate
             progress = min(100, (elapsed_time / extract_time) * 100)

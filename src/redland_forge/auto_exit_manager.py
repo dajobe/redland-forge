@@ -19,7 +19,8 @@ class AutoExitManager:
         Initialize the auto-exit manager.
 
         Args:
-            exit_delay_seconds: Delay in seconds before auto-exit (default: 300 = 5 minutes)
+            exit_delay_seconds: Delay in seconds before auto-exit
+                (default: 300 = 5 minutes)
             enabled: Whether auto-exit is enabled
         """
         self.exit_delay_seconds = exit_delay_seconds

@@ -5,6 +5,7 @@ Tests for HostVisibilityManager module.
 
 import time
 import unittest
+from typing import Any
 from unittest.mock import Mock, patch
 
 from redland_forge.host_visibility_manager import HostVisibilityManager
@@ -30,7 +31,7 @@ class TestHostVisibilityManagerInitialization(unittest.TestCase):
         """Test initialization with empty host list."""
         mock_terminal = Mock()
         mock_layout_manager = Mock()
-        all_hosts = []
+        all_hosts: list[str] = []
 
         manager = HostVisibilityManager(mock_terminal, mock_layout_manager, all_hosts)
 
@@ -295,8 +296,8 @@ class TestHostVisibilityManagerShowNewHosts(unittest.TestCase):
     def test_show_new_hosts_active_host(self):
         """Test showing new active host."""
         ssh_results = {"host1": {"status": "BUILDING"}}
-        connection_queue = []
-        active_connections = {}
+        connection_queue: list[tuple[Any, ...]] = []
+        active_connections: dict[str, Any] = {}
         current_time = time.time()
 
         with patch.object(self.manager, "_add_host_section") as mock_add:
@@ -309,9 +310,9 @@ class TestHostVisibilityManagerShowNewHosts(unittest.TestCase):
 
     def test_show_new_hosts_queued_host(self):
         """Test showing new queued host."""
-        ssh_results = {}
+        ssh_results: dict[str, Any] = {}
         connection_queue = [("host1", "tarball")]
-        active_connections = {}
+        active_connections: dict[str, Any] = {}
         current_time = time.time()
 
         with patch.object(self.manager, "_add_host_section") as mock_add:
@@ -326,8 +327,8 @@ class TestHostVisibilityManagerShowNewHosts(unittest.TestCase):
 
     def test_show_new_hosts_active_connection_host(self):
         """Test showing new host with active connection."""
-        ssh_results = {}
-        connection_queue = []
+        ssh_results: dict[str, Any] = {}
+        connection_queue: list[tuple[Any, ...]] = []
         active_connections = {"host1": Mock()}
         current_time = time.time()
 
@@ -352,8 +353,8 @@ class TestHostVisibilityManagerShowNewHosts(unittest.TestCase):
         }
 
         ssh_results = {"host5": {"status": "BUILDING"}}
-        connection_queue = []
-        active_connections = {}
+        connection_queue: list[tuple[Any, ...]] = []
+        active_connections: dict[str, Any] = {}
         current_time = time.time()
 
         with patch.object(self.manager, "_add_host_section") as mock_add:
@@ -399,7 +400,7 @@ class TestHostVisibilityManagerIntegration(unittest.TestCase):
         self.manager.host_sections["host2"] = mock_section
 
         connection_queue = [("host4", "tarball")]
-        active_connections = {}
+        active_connections: dict[str, Any] = {}
 
         with patch("redland_forge.host_visibility_manager.Config") as mock_config:
             mock_config.HOST_VISIBILITY_TIMEOUT_SECONDS = 10

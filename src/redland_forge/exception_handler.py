@@ -150,7 +150,6 @@ class ExceptionHandler:
         e: Exception, context: str, severity: ExceptionSeverity
     ) -> str:
         """Create a user-friendly message for the exception."""
-        exc_type = type(e).__name__
         exc_message = str(e)
 
         # Customize messages based on exception type and severity

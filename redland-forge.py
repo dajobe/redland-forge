@@ -14,12 +14,10 @@ src_dir = os.path.join(script_dir, "src")
 if src_dir not in sys.path:
     sys.path.insert(0, src_dir)
 
-from redland_forge.app import (
-    _main_impl,
-)
+from redland_forge.app import _main_impl  # noqa: E402
 
 
-def main():
+def main() -> int:
     """Entry point for the redland-forge application."""
     return _main_impl()
 

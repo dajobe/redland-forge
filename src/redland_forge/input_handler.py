@@ -61,11 +61,15 @@ class InputHandler:
         Args:
             on_quit: Callback function to call when quit is requested
             on_navigate_up: Callback function to call when up navigation is requested
-            on_navigate_down: Callback function to call when down navigation is requested
+            on_navigate_down: Callback function to call when down navigation is
+                requested
             on_show_help: Callback function to call when help is requested
-            on_navigate_left: Callback function to call when left navigation is requested
-            on_navigate_right: Callback function to call when right navigation is requested
-            on_toggle_fullscreen: Callback function to call when full-screen toggle is requested
+            on_navigate_left: Callback function to call when left navigation is
+                requested
+            on_navigate_right: Callback function to call when right navigation is
+                requested
+            on_toggle_fullscreen: Callback function to call when full-screen toggle
+                is requested
             on_escape: Callback function to call when escape is pressed
             on_toggle_menu: Callback function to call when menu toggle is requested
             on_page_up: Callback function to call when page up is requested
@@ -174,33 +178,6 @@ class InputHandler:
 
     def show_help(self) -> None:
         """Show help screen."""
-        help_text = [
-            "Keyboard Controls:",
-            "",
-            "Basic Navigation:",
-            "  q - Quit",
-            "  h, ? - Show/hide this help",
-            "  UP/DOWN - Navigate between visible hosts",
-            "  LEFT/RIGHT - Navigate between all hosts (including completed)",
-            "",
-            "Display Controls:",
-            "  ENTER - Toggle full-screen mode for current host",
-            "  ESC - Exit full-screen or menu mode",
-            "  TAB - Toggle menu/options",
-            "",
-            "Log Scrolling (in full-screen mode):",
-            "  PAGE UP/DOWN - Scroll log by page",
-            "  HOME - Go to beginning of log",
-            "  END - Go to end of log",
-            "",
-            "Press any key to continue...",
-        ]
-
-        # Save current screen
-        # Show help overlay
-        # Wait for key press
-        # Restore screen
-
         # Help screen functionality is fully implemented in the main app
         logging.debug("Help screen requested")
 
@@ -305,9 +282,8 @@ class InputHandler:
         elif key.code == self.term.KEY_ENTER or key == "\r" or key == "\n":
             if on_toggle_fullscreen:
                 on_toggle_fullscreen()
-        elif key == "\t":  # Tab key
-            if on_toggle_menu:
-                on_toggle_menu()
+        elif key == "\t" and on_toggle_menu:  # Tab key
+            on_toggle_menu()
 
     def _handle_log_scrolling_key(
         self,

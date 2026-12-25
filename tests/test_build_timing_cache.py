@@ -269,6 +269,7 @@ class TestBuildTimingCache(unittest.TestCase):
 
         # Get statistics
         stats = self.cache.get_host_statistics("stats-host")
+        assert stats is not None
 
         # Verify statistics
         self.assertIsNotNone(stats)

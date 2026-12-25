@@ -52,9 +52,9 @@ class TestRunMakeStepFailureOutput(unittest.TestCase):
 
     def setUp(self):
         """Capture root logger output."""
-        self.records = []
+        self.records: list[str] = []
         self.handler = logging.Handler()
-        self.handler.emit = lambda record: self.records.append(record.getMessage())
+        self.handler.emit = lambda record: self.records.append(record.getMessage())  # type: ignore[method-assign]
         self.logger = logging.getLogger()
         self.logger.addHandler(self.handler)
         self.old_level = self.logger.level
@@ -75,13 +75,14 @@ class TestRunMakeStepFailureOutput(unittest.TestCase):
             "print('stderr line two', file=sys.stderr)\n"
             "sys.exit(1)\n"
         )
-        return agent.run_make_step(
+        succeeded: bool = agent.run_make_step(
             "configure",
             [sys.executable, "-c", script],
             str(tmp_dir),
             str(tmp_dir / "logs" / "configure.log"),
             failure_lines=failure_lines,
         )
+        return succeeded
 
     def test_failure_logs_tail_of_stdout_and_stderr(self):
         """The failed step's stdout and stderr tails are logged."""

@@ -93,7 +93,8 @@ class HostVisibilityManager:
         current_time: float,
     ) -> None:
         """
-        Hide hosts that are completed and have been visible for more than the timeout period.
+        Hide hosts that are completed and have been visible for more than the
+        timeout period.
 
         Args:
             active_hosts: List of hosts with results
@@ -183,7 +184,8 @@ class HostVisibilityManager:
                         logging.debug(
                             f"Found queued host {host} that should be made visible"
                         )
-                    # Check if host is in active_connections but not yet in results (just started)
+                    # Check if host is in active_connections but not yet in results
+                    # (just started)
                     elif host in active_connections:
                         invisible_hosts.append(host)
                         logging.debug(
@@ -207,11 +209,14 @@ class HostVisibilityManager:
                 # Create a new host section for this host
                 self._add_host_section(host)
 
-                # If this host is in queue but not yet started, initialize it with appropriate status
+                # If this host is in queue but not yet started, initialize it with
+                # appropriate status
                 if host not in ssh_results:
-                    # Check if it's in active_connections (just started) or queue (waiting)
+                    # Check if it's in active_connections (just started) or queue
+                    # (waiting)
                     if host in active_connections:
-                        # Host just started but not yet in results - initialize with CONNECTING
+                        # Host just started but not yet in results - initialize with
+                        # CONNECTING
                         ssh_results[host] = {
                             "status": "CONNECTING",
                             "output": [],
@@ -265,7 +270,7 @@ class HostVisibilityManager:
 
             # Check if this slot is occupied
             slot_occupied = False
-            for existing_host, existing_section in self.host_sections.items():
+            for existing_section in self.host_sections.values():
                 if existing_section.start_y == start_y:
                     slot_occupied = True
                     break

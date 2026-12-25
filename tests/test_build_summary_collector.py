@@ -56,11 +56,11 @@ class TestBuildSummaryCollector(unittest.TestCase):
         )
 
         result = self.collector.get_build_result("test-host")
-        self.assertIsNotNone(result)
+        assert result is not None
         self.assertTrue(result.success)
         self.assertEqual(result.configure_time, 10.5)
         self.assertEqual(result.make_time, 45.2)
-        self.assertIsNotNone(result.total_time)
+        assert result.total_time is not None
         self.assertGreater(result.total_time, 0)
 
     def test_record_build_result_failure(self):
@@ -74,7 +74,7 @@ class TestBuildSummaryCollector(unittest.TestCase):
         )
 
         result = self.collector.get_build_result("test-host")
-        self.assertIsNotNone(result)
+        assert result is not None
         self.assertFalse(result.success)
         self.assertEqual(result.error_message, "Build failed during make step")
 
@@ -298,6 +298,7 @@ class TestFailureExcerpt(unittest.TestCase):
             "user@host", False, failed_step="configure", output_lines=self.OUTPUT
         )
         result = self.collector.get_build_result("user@host")
+        assert result is not None
         self.assertEqual(result.failed_step, "configure")
         self.assertEqual(
             result.failure_lines,
@@ -315,6 +316,7 @@ class TestFailureExcerpt(unittest.TestCase):
             "user@host", True, failed_step="install", output_lines=self.OUTPUT
         )
         result = self.collector.get_build_result("user@host")
+        assert result is not None
         self.assertIsNone(result.failed_step)
         self.assertEqual(result.failure_lines, [])
 

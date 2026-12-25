@@ -261,14 +261,7 @@ class ParallelSSHManager:
                     )
                 return
 
-            # Extract package name
             tarball_name = os.path.basename(tarball)
-            package_name = (
-                tarball_name.replace(".tar.gz", "")
-                .replace(".tar.bz2", "")
-                .replace(".tar.xz", "")
-            )
-
             build_cmd = self.build_command(remote_home_dir, tarball_name)
 
             # Execute build command with real-time output monitoring
@@ -313,7 +306,11 @@ class ParallelSSHManager:
                         if line:
                             with self.lock:
                                 # Add host prefix with color like the original script
-                                host_prefix = f"{ColorManager.get_ansi_color('BRIGHT_CYAN')}{hostname}>{ColorManager.get_ansi_color('RESET')} "
+                                host_prefix = (
+                                    f"{ColorManager.get_ansi_color('BRIGHT_CYAN')}"
+                                    f"{hostname}>"
+                                    f"{ColorManager.get_ansi_color('RESET')} "
+                                )
                                 stdout_line = f"{host_prefix}{line.strip()}"
                                 logging.debug(f"Adding stdout line: {stdout_line}")
                                 self.results[hostname]["output"].append(stdout_line)
@@ -333,9 +330,11 @@ class ParallelSSHManager:
                         line = stderr.readline()
                         if line:
                             with self.lock:
-                                # Use [STDERR] prefix like the original script, with color
+                                # Use [STDERR] prefix like the original script, with
+                                # color
                                 stderr_line = (
-                                    f"{ColorManager.get_ansi_color('BRIGHT_YELLOW')}[STDERR]{ColorManager.get_ansi_color('RESET')}"
+                                    f"{ColorManager.get_ansi_color('BRIGHT_YELLOW')}"
+                                    f"[STDERR]{ColorManager.get_ansi_color('RESET')}"
                                     f" {line.strip()}"
                                 )
                                 logging.debug(f"Adding stderr line: {stderr_line}")
@@ -366,7 +365,11 @@ class ParallelSSHManager:
                     for line in remaining_stdout.splitlines():
                         if line.strip():
                             with self.lock:
-                                host_prefix = f"{ColorManager.get_ansi_color('BRIGHT_CYAN')}{hostname}>{ColorManager.get_ansi_color('RESET')} "
+                                host_prefix = (
+                                    f"{ColorManager.get_ansi_color('BRIGHT_CYAN')}"
+                                    f"{hostname}>"
+                                    f"{ColorManager.get_ansi_color('RESET')} "
+                                )
                                 stdout_line = f"{host_prefix}{line.strip()}"
                                 logging.debug(
                                     f"Adding remaining stdout line: {stdout_line}"
@@ -378,7 +381,8 @@ class ParallelSSHManager:
                         if line.strip():
                             with self.lock:
                                 stderr_line = (
-                                    f"{ColorManager.get_ansi_color('BRIGHT_YELLOW')}[STDERR]{ColorManager.get_ansi_color('RESET')}"
+                                    f"{ColorManager.get_ansi_color('BRIGHT_YELLOW')}"
+                                    f"[STDERR]{ColorManager.get_ansi_color('RESET')}"
                                     f" {line.strip()}"
                                 )
                                 logging.debug(

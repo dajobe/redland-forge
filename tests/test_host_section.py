@@ -144,7 +144,6 @@ class TestHostSectionStatusManagement(unittest.TestCase):
         mock_time.side_effect = [100.0, 105.0, 105.0, 105.0, 105.0, 105.0]
 
         self.section.update_status("BUILDING")
-        old_update = self.section.last_update
         self.section.update_status("SUCCESS")
 
         self.assertEqual(self.section.last_update, 105.0)
@@ -182,7 +181,8 @@ class TestHostSectionStepDetection(unittest.TestCase):
         """Test debug logging for step detection."""
         mock_detect.return_value = "configure"
 
-        # Mock a step change callback to avoid "No step change callback available" message
+        # Mock a step change callback to avoid "No step change callback available"
+        # message
         self.section.step_change_callback = Mock()
 
         self.section.detect_step_from_output("configuring...")

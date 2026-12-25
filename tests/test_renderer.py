@@ -5,6 +5,7 @@ Tests for the Renderer module.
 
 import time
 import unittest
+from typing import Any
 from unittest.mock import Mock, patch
 
 from redland_forge.config import Config
@@ -243,7 +244,7 @@ class TestRendererHostSectionRendering(unittest.TestCase):
         """Test rendering host sections with no SSH results."""
         mock_section = Mock(spec=HostSection)
         host_sections = {"host1": mock_section}
-        ssh_results = {}
+        ssh_results: dict[str, Any] = {}
 
         visible_count = self.renderer.render_host_sections(
             host_sections, ssh_results, None
@@ -264,10 +265,10 @@ class TestRendererCompletionMessage(unittest.TestCase):
 
     def test_render_completion_message_with_visible_hosts(self):
         """Test completion message when hosts are visible."""
-        visible_hosts = ["host1"]
+        visible_hosts = 1
         ssh_results = {"host1": {"status": "BUILDING"}}
-        connection_queue = []
-        active_connections = {}
+        connection_queue: list[str] = []
+        active_connections: dict[str, Any] = {}
 
         # Should not draw anything when hosts are visible
         self.renderer.render_completion_message(
@@ -279,8 +280,8 @@ class TestRendererCompletionMessage(unittest.TestCase):
         """Test completion message when all builds are completed."""
         visible_hosts = 0
         ssh_results = {"host1": {"status": "SUCCESS"}}
-        connection_queue = []
-        active_connections = {}
+        connection_queue: list[str] = []
+        active_connections: dict[str, Any] = {}
 
         self.renderer.render_completion_message(
             visible_hosts, ssh_results, connection_queue, active_connections
@@ -290,8 +291,8 @@ class TestRendererCompletionMessage(unittest.TestCase):
     def test_render_completion_message_processing(self):
         """Test completion message when builds are still processing."""
         visible_hosts = 0
-        ssh_results = {}
-        connection_queue = []
+        ssh_results: dict[str, Any] = {}
+        connection_queue: list[str] = []
         active_connections = {"host1": Mock()}
 
         self.renderer.render_completion_message(
@@ -345,7 +346,6 @@ class TestRendererUtilityMethods(unittest.TestCase):
 
     def test_update_timestamps(self):
         """Test timestamp updates."""
-        current_time = time.time()
         self.renderer.update_timestamps(True)
 
         self.assertGreater(self.renderer.last_clear, 0)
@@ -354,7 +354,6 @@ class TestRendererUtilityMethods(unittest.TestCase):
 
     def test_update_timestamps_no_timer_update(self):
         """Test timestamp updates without timer update."""
-        current_time = time.time()
         self.renderer.update_timestamps(False)
 
         self.assertGreater(self.renderer.last_clear, 0)
@@ -375,10 +374,10 @@ class TestRendererIntegration(unittest.TestCase):
     def test_render_full_ui_success(self):
         """Test successful full UI rendering."""
         tarball = "test.tar.gz"
-        host_sections = {}
-        ssh_results = {}
-        connection_queue = []
-        active_connections = {}
+        host_sections: dict[str, Any] = {}
+        ssh_results: dict[str, Any] = {}
+        connection_queue: list[str] = []
+        active_connections: dict[str, Any] = {}
 
         # Mock the statistics manager
         self.mock_statistics_manager.calculate_statistics.return_value = {
@@ -436,10 +435,10 @@ class TestRendererIntegration(unittest.TestCase):
     def test_render_full_ui_exception_fallback(self):
         """Test fallback to simple output mode on exception."""
         tarball = "test.tar.gz"
-        host_sections = {}
-        ssh_results = {}
-        connection_queue = []
-        active_connections = {}
+        host_sections: dict[str, Any] = {}
+        ssh_results: dict[str, Any] = {}
+        connection_queue: list[str] = []
+        active_connections: dict[str, Any] = {}
 
         # Mock terminal to raise exception
         self.mock_terminal.clear.side_effect = Exception("Terminal error")

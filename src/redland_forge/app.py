@@ -6,6 +6,7 @@ Main application logic for the parallel build monitoring TUI.
 """
 
 import argparse
+import contextlib
 import getpass
 import logging
 import os
@@ -151,7 +152,8 @@ class BuildTUI:
             # Initialize managers
             self.statistics_manager = StatisticsManager(hosts)
 
-            # Create step change callback for progress tracking (will be updated after progress_display_manager is initialized)
+            # Create step change callback for progress tracking (will be updated
+            # after progress_display_manager is initialized)
             self.step_change_callback = None
 
             self.layout_manager = LayoutManager(
@@ -239,7 +241,8 @@ class BuildTUI:
             else:
                 logging.debug("Progress display manager disabled")
 
-            # Now that progress_display_manager is initialized, set up the step change callback
+            # Now that progress_display_manager is initialized, set up the step
+            # change callback
             self.step_change_callback = self._create_step_change_callback()
             logging.debug(
                 f"Created step change callback: {self.step_change_callback is not None}"
@@ -389,19 +392,20 @@ class BuildTUI:
             logging.debug(f"Started progress tracking for {host_name}")
 
             # Update the host section's progress info
-            if hasattr(self, "layout_manager") and self.layout_manager:
-                if host_name in self.layout_manager.host_sections:
-                    host_section = self.layout_manager.host_sections[host_name]
-                    if hasattr(host_section, "progress_info"):
-                        host_section.progress_info = (
-                            self.progress_display_manager.get_host_progress_info(
-                                host_name
-                            )
-                        )
-                        logging.debug(
-                            f"Updated initial progress info for {host_name}:"
-                            f" {host_section.progress_info}"
-                        )
+            if (
+                hasattr(self, "layout_manager")
+                and self.layout_manager
+                and host_name in self.layout_manager.host_sections
+            ):
+                host_section = self.layout_manager.host_sections[host_name]
+                if hasattr(host_section, "progress_info"):
+                    host_section.progress_info = (
+                        self.progress_display_manager.get_host_progress_info(host_name)
+                    )
+                    logging.debug(
+                        f"Updated initial progress info for {host_name}:"
+                        f" {host_section.progress_info}"
+                    )
 
     def _extract_build_timing(self, output_lines: list[str]) -> dict[str, float]:
         """
@@ -411,7 +415,8 @@ class BuildTUI:
             output_lines: List of output lines from the build
 
         Returns:
-            Dictionary with timing data: {"configure": float, "make": float, "make_check": float}
+            Dictionary with timing data:
+            {"configure": float, "make": float, "make_check": float}
         """
         timing_data = {}
 
@@ -520,7 +525,8 @@ class BuildTUI:
                     # Check if host visibility should change due to timeout
                     if result["status"] in ["SUCCESS", "FAILED"]:
                         time_since_update = time.time() - section.last_update
-                        # If host is about to be hidden (or just was hidden), trigger update
+                        # If host is about to be hidden (or just was hidden),
+                        # trigger update
                         timeout_window = Config.HOST_VISIBILITY_TIMEOUT_WINDOW_SECONDS
                         timeout_threshold = Config.HOST_VISIBILITY_TIMEOUT_SECONDS
                         if (
@@ -894,10 +900,8 @@ class BuildTUI:
             print("Help: h, Quit: q")
             print("Press any key to continue...")
             print("=" * 60)
-            try:
+            with contextlib.suppress(EOFError, KeyboardInterrupt):
                 input()
-            except (EOFError, KeyboardInterrupt):
-                pass
         finally:
             # The overlay drew over the frame, so repaint everything next render
             logging.debug("Help screen closed, restoring display")
@@ -1265,34 +1269,38 @@ class BuildTUI:
                             # Start new builds if slots are available
                             self.ssh_manager.start_builds()
 
-                            # Update host visibility - hide completed hosts and show new ones
+                            # Update host visibility - hide completed hosts and
+                            # show new ones
                             self._update_host_visibility()
 
                             # Continuously update progress info for all active builds
                             self._update_progress_info()
 
-                            # Check for build completion and trigger auto-exit if needed
+                            # Check for build completion and trigger auto-exit if
+                            # needed
                             self._check_build_completion()
 
                             # Render UI
                             self.render()
 
-                            # Small delay to prevent high CPU usage and reduce flickering
+                            # Small delay to limit CPU usage and reduce flickering
                             time.sleep(0.05)  # Reduced delay for more responsive input
                         except Exception as e:
                             exception_results = ExceptionHandler.handle_exception(
                                 e, "Main application loop error", show_user=True
                             )
-                            print(
-                                f"\n{ExceptionHandler.format_exception_summary(exception_results)}"
+                            summary = ExceptionHandler.format_exception_summary(
+                                exception_results
                             )
+                            print(f"\n{summary}")
                             if (
                                 exception_results["severity"]
                                 == ExceptionSeverity.CRITICAL
                             ):
                                 print("Full traceback:")
                                 traceback.print_exc()
-                                # Don't break - let the loop exit naturally so cleanup happens properly
+                                # Don't break - let the loop exit naturally so
+                                # cleanup happens properly
                                 self.running = False
 
         except KeyboardInterrupt:
@@ -1446,12 +1454,14 @@ class BuildTUI:
                     )
 
         # Check if ALL builds are now complete and trigger auto-exit
-        if self.ssh_manager.is_build_complete():
-            # Only trigger auto-exit if we haven't already
-            if not self.auto_exit_manager.is_countdown_active():
-                logging.info("All builds completed, starting auto-exit countdown")
-                # Trigger auto-exit for the overall completion
-                self.auto_exit_manager.on_build_completed("all_builds", True)
+        # Only trigger auto-exit if we haven't already
+        if (
+            self.ssh_manager.is_build_complete()
+            and not self.auto_exit_manager.is_countdown_active()
+        ):
+            logging.info("All builds completed, starting auto-exit countdown")
+            # Trigger auto-exit for the overall completion
+            self.auto_exit_manager.on_build_completed("all_builds", True)
 
     def _handle_step_change(self, host_name: str, step: str) -> None:
         """
@@ -1478,19 +1488,20 @@ class BuildTUI:
             host_section = self.host_visibility_manager.host_sections[host_name]
 
             # Only update if this host is actively building
-            if host_name in self.ssh_manager.active_connections:
-                if hasattr(host_section, "progress_info"):
-                    # Get current progress info
-                    current_progress = (
-                        self.progress_display_manager.get_host_progress_info(host_name)
+            if host_name in self.ssh_manager.active_connections and hasattr(
+                host_section, "progress_info"
+            ):
+                # Get current progress info
+                current_progress = self.progress_display_manager.get_host_progress_info(
+                    host_name
+                )
+                if current_progress:
+                    # Update the host section's progress info
+                    host_section.progress_info = current_progress
+                    logging.debug(
+                        f"Updated continuous progress info for {host_name}:"
+                        f" {current_progress}"
                     )
-                    if current_progress:
-                        # Update the host section's progress info
-                        host_section.progress_info = current_progress
-                        logging.debug(
-                            f"Updated continuous progress info for {host_name}:"
-                            f" {current_progress}"
-                        )
 
 
 def read_hosts_from_file(filename: str) -> list[str]:

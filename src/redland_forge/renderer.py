@@ -319,7 +319,7 @@ class Renderer:
         Render completion message when no hosts are visible.
 
         Args:
-            visible_hosts: List of currently visible hosts
+            visible_hosts: Number of currently visible hosts
             ssh_results: Dictionary of SSH results
             connection_queue: List of hosts in queue
             active_connections: Dictionary of active connections
@@ -424,7 +424,7 @@ class Renderer:
             host_sections: Dictionary of host sections
         """
         current_time = time.time()
-        for host, section in host_sections.items():
+        for section in host_sections.values():
             if section.start_time:
                 section.duration = current_time - section.start_time
 
@@ -465,14 +465,11 @@ class Renderer:
 
         # Also add a minimum interval between renders to prevent flickering
         min_render_interval = Config.MIN_RENDER_INTERVAL_SECONDS
-        if (
-            not needs_full_render
-            and not needs_timer_update
-            and current_time - self.last_render < min_render_interval
-        ):
-            return False
-
-        return True
+        return (
+            needs_full_render
+            or needs_timer_update
+            or current_time - self.last_render >= min_render_interval
+        )
 
     def clear_screen(self) -> None:
         """Force the next frame to redraw the whole screen."""

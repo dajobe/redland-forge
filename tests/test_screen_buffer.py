@@ -78,7 +78,7 @@ class TestScreenBufferFlush(unittest.TestCase):
         self.screen = ScreenBuffer(self.term)
 
     def output(self) -> str:
-        value = self.term.stream.getvalue()
+        value: str = self.term.stream.getvalue()
         self.term.stream.seek(0)
         self.term.stream.truncate()
         return value

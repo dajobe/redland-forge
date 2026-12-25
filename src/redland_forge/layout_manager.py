@@ -96,13 +96,11 @@ class LayoutManager:
             section_height = 1
             max_visible_hosts = 1
         else:
-            # Use the smaller of available_height or max_section_height, but ensure at least 1
+            # Use the smaller of available_height or max_section_height, but ensure
+            # at least 1
             section_height = max(1, min(available_height, max_section_height))
             # Ensure we can display at least 1 host if there's any space
-            if section_height >= 1:
-                max_visible_hosts = 1
-            else:
-                max_visible_hosts = 0
+            max_visible_hosts = 1 if section_height >= 1 else 0
 
         logging.debug(
             f"Small terminal mode: available_height={available_height},"

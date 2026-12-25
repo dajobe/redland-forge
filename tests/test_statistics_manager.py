@@ -4,6 +4,7 @@ Unit tests for StatisticsManager class.
 """
 
 import unittest
+from typing import Any
 from unittest.mock import Mock
 
 from redland_forge.statistics_manager import StatisticsManager
@@ -41,7 +42,7 @@ class TestStatisticsManagerBasicStatistics(unittest.TestCase):
     def test_calculate_statistics_empty_results(self):
         """Test statistics calculation with empty results."""
         host_sections = {"host1": Mock(), "host2": Mock()}
-        ssh_results = {}
+        ssh_results: dict[str, Any] = {}
 
         stats = self.manager.calculate_statistics(host_sections, ssh_results)
 
@@ -144,8 +145,8 @@ class TestStatisticsManagerBasicStatistics(unittest.TestCase):
     def test_calculate_statistics_zero_total_hosts(self):
         """Test statistics calculation with zero total hosts."""
         manager = StatisticsManager([])
-        host_sections = {}
-        ssh_results = {}
+        host_sections: dict[str, Any] = {}
+        ssh_results: dict[str, Any] = {}
 
         stats = manager.calculate_statistics(host_sections, ssh_results)
 
@@ -419,7 +420,7 @@ class TestStatisticsManagerIntegration(unittest.TestCase):
         host_sections = {"host1": Mock(), "host2": Mock(), "host3": Mock()}
 
         # Initial state - no results
-        ssh_results = {}
+        ssh_results: dict[str, Any] = {}
         stats = self.manager.calculate_statistics(host_sections, ssh_results)
         self.assertEqual(stats["active"], 0)
         self.assertEqual(stats["overall_progress"], 0.0)

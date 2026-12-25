@@ -16,6 +16,8 @@ class TestAutoExitManager(unittest.TestCase):
     def setUp(self):
         """Set up test fixtures."""
         self.auto_exit_manager = AutoExitManager(exit_delay_seconds=10, enabled=True)
+        # A timer left running would keep Python alive after the last test
+        self.addCleanup(self.auto_exit_manager.cleanup)
 
     def test_initialization(self):
         """Test AutoExitManager initialization."""
@@ -62,7 +64,7 @@ class TestAutoExitManager(unittest.TestCase):
         """Test getting remaining time until exit."""
         self.auto_exit_manager.on_build_completed("test-host", True)
         remaining = self.auto_exit_manager.get_remaining_time()
-        self.assertIsNotNone(remaining)
+        assert remaining is not None
         self.assertGreater(remaining, 0)
         self.assertLessEqual(remaining, 10)
 
@@ -70,7 +72,7 @@ class TestAutoExitManager(unittest.TestCase):
         """Test countdown display formatting."""
         self.auto_exit_manager.on_build_completed("test-host", True)
         countdown = self.auto_exit_manager.get_countdown_display()
-        self.assertIsNotNone(countdown)
+        assert countdown is not None
         self.assertIn("Auto-exit in", countdown)
 
     def test_is_countdown_active(self):
