@@ -142,7 +142,7 @@ applies to the machine running Redland Forge; the build agent runs under the
 
 - **MyPy**: Static type checking
 - **Black**: Code formatting for consistent style
-- **Flake8**: Linting and code quality checks
+- **Ruff**: Linting and import sorting
 
 #### **Design Philosophy**
 

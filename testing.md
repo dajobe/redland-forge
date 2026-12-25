@@ -120,10 +120,10 @@ dataclasses              # Data structure definitions
 
 ### Testing Framework
 
-- **unittest**: Python's standard testing framework
+- **pytest**: Runs the tests, in parallel with pytest-xdist; `make test` runs
+  them on the oldest and newest supported Python versions
+- **unittest**: Python's standard testing framework, used to write most tests
 - **Mock Objects**: `unittest.mock` for dependency isolation
-- **Test Discovery**: Automatic test discovery with `python -m unittest
-  discover`
 - **Test Organization**: Test files mirror source structure (`test_*.py`)
 
 ### Test Utilities

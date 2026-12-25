@@ -17,6 +17,10 @@ Versioning](https://semver.org/spec/v2.0.0.html).
   machine running Redland Forge, not to the build hosts.
 - SSH protocol errors now include the underlying reason, such as "no acceptable
   kex algorithm", instead of only "SSH protocol error".
+- Development tools are now installed from the `dev` dependency group instead of
+  the `dev` extra, and ruff replaces flake8. A Makefile provides `make check`,
+  `make test` and `make fmt`, and `make install-hooks` installs a pre-commit
+  hook.
 
 ### Fixed
 

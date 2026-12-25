@@ -1,7 +1,8 @@
 *~
 
 # Python cache files
-**__pycache__/
+__pycache__/
+*.py[cod]
 *.pyc
 *.pyo
 *.pyd
@@ -11,6 +12,7 @@
 # Virtual environments
 venv/
 .venv/
+.venv-py*/
 env/
 .env
 ENV/
@@ -38,14 +40,16 @@ wheels/
 # pytest cache and coverage
 .pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
 .tox/
 coverage.xml
 *.cover
 .hypothesis/
 
-# mypy
+# mypy and ruff
 .mypy_cache/
+.ruff_cache/
 .dmypy.json
 dmypy.json
 

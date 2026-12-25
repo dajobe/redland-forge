@@ -242,16 +242,18 @@ uvx --from . redland-forge --help
 For development with uv:
 
 ```bash
-# Create a virtual environment and install dependencies
-uv venv
-uv pip install -e .
+# Install the package and the development tools into .venv
+uv sync
 
 # Run the application
 uv run redland-forge --help
 
-# Or run with development dependencies
-uv pip install -e ".[dev]"
-uv run redland-forge --help
+# Run the linters and type checker, then the tests
+make check
+make test
+
+# Run make check before every commit
+make install-hooks
 ```
 
 ## Install as a Local Tool with uv
@@ -285,16 +287,12 @@ pip install .
 pip install -e .
 ```
 
-For development dependencies:
+For development dependencies (requires pip 25.1 or later):
 
 ```bash
 cd redland-forge
 
-# Install with development dependencies
-pip install -e ".[dev]"
-
-# Or install development tools separately
-pip install -e . pytest black mypy flake8
+pip install -e . --group dev
 ```
 
 ## Usage Examples

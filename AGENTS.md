@@ -56,54 +56,62 @@ The project uses a modular architecture with clear separation of concerns:
 
 ### Setup
 
+Use `uv run` for every Python command; never call `pip` or the venv.
+
 ```bash
-# Install in development mode
-pip install -e .
+# Install the package and the development tools into .venv
+make sync
 
-# Install with development dependencies
-pip install -e ".[dev]"
-
-# Using uv (recommended for development)
-uv venv
-uv pip install -e ".[dev]"
+# Install the pre-commit hook, which runs make check
+make install-hooks
 
 # Build package
-python -m build
+make build
 ```
 
 ### Key Commands
 
 #### Running Tests
 
+Run `make check` and `make test` before committing.
+
 ```bash
-# Run all tests using pytest
-python -m pytest tests/ -v
+# Run all tests on the oldest and newest supported Python versions
+make test
+
+# Run them on one version
+make test-python-min
+make test-python-newest
 
 # Run tests with coverage
-python -m pytest tests/ -v --cov=src --cov-report=html
+uv run pytest --cov=src --cov-report=html
 
 # Run specific test file
-python -m pytest tests/test_app.py -v
+uv run pytest tests/test_config.py -v
 
 # Run tests matching pattern
-python -m pytest tests/ -k "ssh" -v
+uv run pytest -k "ssh" -v
 
 # Run with debug output
-python -m pytest tests/ -v -s
+uv run pytest -v -s
 ```
+
+`make test` runs `PYTEST_WORKERS` pytest-xdist workers: `PERF_CORES` if it is
+set, otherwise one per CPU.
 
 #### Code Quality
 
 ```bash
-# Format code with black
-black src/ tests/ *.py
+# Lint with ruff, check formatting with black, check types with mypy
+make check
 
-# Type checking with mypy
-mypy src/
-
-# Linting with flake8
-flake8 src/ tests/ *.py
+# Sort imports with ruff and format with black
+make fmt
 ```
+
+`src/redland_forge/build-agent.py` runs under the `python3` of each build host,
+which can be older than the version Redland Forge needs. Keep it compatible with
+Python 3.8; ruff checks it against that version.
 
 #### Running the Application
 
@@ -241,10 +249,13 @@ All settings are centralized in `config.py` including:
 
 ### Development Dependencies
 
-- `pytest>=7.0.0` - Testing framework
-- `black>=22.0.0` - Code formatting
-- `mypy>=1.0.0` - Type checking
-- `flake8>=5.0.0` - Linting
+These are in the `dev` dependency group in `pyproject.toml`.
+
+- `pytest`, `pytest-cov` and `pytest-xdist` - Testing framework, coverage and
+  parallel test runs
+- `black` - Code formatting
+- `mypy` - Type checking
+- `ruff` - Linting and import sorting
 
 ## Important Implementation Details
 
